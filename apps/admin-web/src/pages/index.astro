@@ -3,12 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import DashboardCard from '../components/DashboardCard';
 import TravelBackgroundSettings from '../components/TravelBackgroundSettings';
 import AdminHeroBackground from '../components/AdminHeroBackground';
+const previewOnly = import.meta.env.PUBLIC_PREVIEW_ONLY === 'true';
+const apiUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:5096';
 const cards = [{"label": "Dashboard", "description": "Gestiona dashboard desde este módulo."}, {"label": "Operaciones", "description": "Gestiona operaciones desde este módulo."}, {"label": "Vuelos", "description": "Gestiona vuelos desde este módulo."}, {"label": "Ofertas", "description": "Gestiona ofertas desde este módulo."}];
 ---
 <BaseLayout title="SkyCheap Control Center">
   <main class="shell">
     <header class="topbar">
-      <a class="brand" href="/">✈ SKYCHEAP</a>
+      <a class="brand" href={import.meta.env.BASE_URL}>✈ SKYCHEAP</a>
       <nav>
         <a href="#dashboard">Dashboard</a><a href="#operaciones">Operaciones</a><a href="#vuelos">Vuelos</a><a href="#ofertas">Ofertas</a><a href="#vendedores">Vendedores</a><a href="#empleados">Empleados</a><a href="#finanzas">Finanzas</a><a href="#integraciones">Integraciones</a><a href="#seguridad">Seguridad</a><a href="#configuracion">Configuración</a>
       </nav>
@@ -20,7 +22,9 @@ const cards = [{"label": "Dashboard", "description": "Gestiona dashboard desde e
       <p>Consulta los módulos operativos y administra la apariencia compartida del sitio.</p>
       <div class="actions">
         <a class="primary" href="#modulos">Abrir panel</a>
-        <a class="secondary" href="http://localhost:5096/api/v1/health" target="_blank">Estado de la API</a>
+        {previewOnly
+          ? <span class="secondary api-preview-note">API no incluida en la vista previa</span>
+          : <a class="secondary" href={`${apiUrl}/api/v1/health`} target="_blank" rel="noreferrer">Estado de la API</a>}
       </div>
     </section>
     <section id="modulos" class="modules">
@@ -57,6 +61,7 @@ const cards = [{"label": "Dashboard", "description": "Gestiona dashboard desde e
   .actions { display:flex; gap:12px; margin-top:28px; flex-wrap:wrap; }
   .primary,.secondary { border-radius:999px; padding:13px 20px; text-decoration:none; font-weight:700; font-size:14px; }
   .primary { background:#38bdf8; color:#04213a; } .secondary { border:1px solid #ffffff55; color:#fff; }
+  .api-preview-note { display:inline-block; color:#d4e7f3; font-size:12px; }
   .modules { padding:50px clamp(20px,5vw,72px) 90px; background:#061326aa; }
   .global-settings { padding:70px clamp(20px,5vw,72px); background:#eef4f3; color:#102a2d; }
   .settings-intro { max-width:1100px; margin:0 auto 24px; }

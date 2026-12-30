@@ -116,6 +116,15 @@ npm run dev
 
 Por defecto Astro usa `http://localhost:4322`.
 
+## Vista previa pública
+
+Al finalizar el workflow de GitHub Pages, puedes abrir los paneles en:
+
+- Cliente: `https://valorartetv41-hash.github.io/SkyCheaponline/client/`
+- Administración: `https://valorartetv41-hash.github.io/SkyCheaponline/admin/`
+
+Es una vista previa estática para revisar la interfaz. La búsqueda Duffel, el inicio de sesión y los ajustes compartidos necesitan que también se despliegue la API.
+
 ### 4. Aplicación móvil
 
 ```bash

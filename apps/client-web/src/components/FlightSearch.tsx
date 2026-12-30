@@ -19,6 +19,7 @@ type SearchResponse = {
 };
 
 const apiUrl = import.meta.env.PUBLIC_API_URL ?? 'http://localhost:5096';
+const previewOnly = import.meta.env.PUBLIC_PREVIEW_ONLY === 'true';
 
 function tomorrow(): string {
   const date = new Date();
@@ -44,6 +45,10 @@ export default function FlightSearch() {
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (previewOnly) {
+      setMessage('Vista previa: la búsqueda en tiempo real estará disponible cuando se despliegue la API.');
+      return;
+    }
     setLoading(true);
     setMessage('');
     setOffers([]);

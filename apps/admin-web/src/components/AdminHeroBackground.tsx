@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 const apiUrl = import.meta.env.PUBLIC_API_URL ?? 'http://localhost:5096';
+const previewOnly = import.meta.env.PUBLIC_PREVIEW_ONLY === 'true';
 
 type TravelBackgroundSettings = {
   enabled: boolean;
@@ -11,6 +12,7 @@ export default function AdminHeroBackground() {
   const [videoUrl, setVideoUrl] = useState('');
 
   useEffect(() => {
+    if (previewOnly) return;
     const controller = new AbortController();
     fetch(`${apiUrl}/api/v1/settings/travel-background`, { signal: controller.signal })
       .then(async (response) => {

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 
 const apiUrl = import.meta.env.PUBLIC_API_URL ?? 'http://localhost:5096';
+const previewOnly = import.meta.env.PUBLIC_PREVIEW_ONLY === 'true';
 
 type TravelBackgroundSettingsResponse = {
   enabled: boolean;
@@ -26,6 +27,11 @@ export default function TravelBackgroundSettings() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
+    if (previewOnly) {
+      setMessage('Vista previa estática: el inicio de sesión y los ajustes compartidos requieren desplegar la API.');
+      setBusy(false);
+      return;
+    }
     const controller = new AbortController();
     Promise.all([
       fetch(`${apiUrl}/api/v1/settings/travel-background`, { signal: controller.signal }),
