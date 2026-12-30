@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DashboardCard from '../components/DashboardCard';
+import TravelBackgroundSettings from '../components/TravelBackgroundSettings';
+import AdminHeroBackground from '../components/AdminHeroBackground';
+const cards = [{"label": "Dashboard", "description": "Gestiona dashboard desde este módulo."}, {"label": "Operaciones", "description": "Gestiona operaciones desde este módulo."}, {"label": "Vuelos", "description": "Gestiona vuelos desde este módulo."}, {"label": "Ofertas", "description": "Gestiona ofertas desde este módulo."}];
+---
+<BaseLayout title="SkyCheap Control Center">
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/">✈ SKYCHEAP</a>
+      <nav>
+        <a href="#dashboard">Dashboard</a><a href="#operaciones">Operaciones</a><a href="#vuelos">Vuelos</a><a href="#ofertas">Ofertas</a><a href="#vendedores">Vendedores</a><a href="#empleados">Empleados</a><a href="#finanzas">Finanzas</a><a href="#integraciones">Integraciones</a><a href="#seguridad">Seguridad</a><a href="#configuracion">Configuración</a>
+      </nav>
+    </header>
+    <section class="hero">
+      <AdminHeroBackground client:load />
+      <p class="eyebrow">ADMINISTRACIÓN · OPERACIONES</p>
+      <h1>Centro de operaciones y gestión.</h1>
+      <p>Consulta los módulos operativos y administra la apariencia compartida del sitio.</p>
+      <div class="actions">
+        <a class="primary" href="#modulos">Abrir panel</a>
+        <a class="secondary" href="http://localhost:5096/api/v1/health" target="_blank">Estado de la API</a>
+      </div>
+    </section>
+    <section id="modulos" class="modules">
+      <div class="section-head"><div><p class="eyebrow">ESPACIO DE TRABAJO</p><h2>Módulos de administración</h2></div></div>
+      <div class="grid">
+        {cards.map((card) => <DashboardCard client:load label={card.label} description={card.description} />)}
+      </div>
+    </section>
+    <section class="global-settings" id="configuracion">
+      <div class="settings-intro">
+        <p class="eyebrow">CONFIGURACIÓN DEL SITIO</p>
+        <h2>Fondo de video compartido</h2>
+        <p>El video guardado aquí se muestra tanto a los clientes como a los administradores.</p>
+      </div>
+      <TravelBackgroundSettings client:load />
+    </section>
+    <footer>© {new Date().getFullYear()} SkyCheap · Plataforma en desarrollo</footer>
+  </main>
+</BaseLayout>
+<style>
+  :global(*) { box-sizing: border-box; }
+  :global(body) { margin: 0; color: #eff7ff; background: #07172d; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+  .shell { min-height: 100vh; background: radial-gradient(ellipse at 75% 0%, #1a5d91 0, transparent 40%), linear-gradient(145deg,#06162a,#0c3152 58%,#07172d); }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:22px clamp(20px,5vw,72px); border-bottom:1px solid #ffffff20; }
+  .brand { color:#fff; font-weight:900; letter-spacing:.12em; text-decoration:none; }
+  nav { display:flex; gap:18px; flex-wrap:wrap; }
+  nav a { color:#c7e4f8; text-decoration:none; font-size:13px; }
+  .hero { position:relative; isolation:isolate; overflow:hidden; padding:clamp(72px,10vw,130px) clamp(20px,9vw,140px) 90px; max-width:1100px; }
+  .hero::before { position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,#07172df2,#07172dba 60%,#07172d66); content:''; }
+  :global(.admin-background-video) { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; }
+  .eyebrow { color:#7dd3fc; font-size:11px; font-weight:800; letter-spacing:.18em; }
+  h1 { font-size:clamp(42px,7vw,76px); line-height:1.02; margin:18px 0; max-width:800px; }
+  .hero p:not(.eyebrow) { color:#c4d9e9; font-size:18px; max-width:620px; line-height:1.6; }
+  .actions { display:flex; gap:12px; margin-top:28px; flex-wrap:wrap; }
+  .primary,.secondary { border-radius:999px; padding:13px 20px; text-decoration:none; font-weight:700; font-size:14px; }
+  .primary { background:#38bdf8; color:#04213a; } .secondary { border:1px solid #ffffff55; color:#fff; }
+  .modules { padding:50px clamp(20px,5vw,72px) 90px; background:#061326aa; }
+  .global-settings { padding:70px clamp(20px,5vw,72px); background:#eef4f3; color:#102a2d; }
+  .settings-intro { max-width:1100px; margin:0 auto 24px; }
+  .settings-intro .eyebrow { color:#27776b; }
+  .settings-intro h2 { font-family:Georgia,'Times New Roman',serif; font-size:clamp(30px,4vw,44px); font-weight:400; margin:8px 0; }
+  .settings-intro > p:last-child { color:#647673; font-size:14px; }
+  h2 { font-size:30px; margin:8px 0 24px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; max-width:1200px; }
+  footer { padding:28px clamp(20px,5vw,72px); color:#8daec5; font-size:12px; }
+  @media(max-width:720px) { .topbar { align-items:flex-start; flex-direction:column; } nav { gap:12px; } }
+</style>

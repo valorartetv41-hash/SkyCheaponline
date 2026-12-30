@@ -1,0 +1,28 @@
+name: Web CI
+
+on:
+  push:
+    paths:
+      - "apps/client-web/**"
+      - "apps/admin-web/**"
+  pull_request:
+    paths:
+      - "apps/client-web/**"
+      - "apps/admin-web/**"
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [client-web, admin-web]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - run: npm run build

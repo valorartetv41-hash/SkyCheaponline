@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SkyCheap.Domain\SkyCheap.Domain.csproj" />
+    <ProjectReference Include="..\SkyCheap.Application\SkyCheap.Application.csproj" />
+  </ItemGroup>
+</Project>

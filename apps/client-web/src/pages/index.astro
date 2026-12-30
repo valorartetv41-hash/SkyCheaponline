@@ -1,0 +1,191 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FlightSearch from '../components/FlightSearch';
+import HeroBackground from '../components/HeroBackground';
+const videoTopics = [
+  { source: 'Pexels', title: 'Terminales y salas de espera', query: 'airport terminal passengers' },
+  { source: 'Pexels', title: 'Pasajeros en la puerta de embarque', query: 'passengers boarding airport' },
+  { source: 'Pexels', title: 'Despegues y aterrizajes', query: 'airplane takeoff landing airport' },
+  { source: 'Pexels', title: 'Vistas desde la ventanilla', query: 'airplane window clouds' },
+  { source: 'Pexels', title: 'Aviones en la pista', query: 'aircraft runway airport' },
+  { source: 'Pexels', title: 'Maletas y equipaje', query: 'airport luggage baggage' },
+  { source: 'Pexels', title: 'Viajeros en tránsito', query: 'travelers airport walking' },
+  { source: 'Pexels', title: 'Tripulación y servicio a bordo', query: 'flight attendant airplane cabin' },
+  { source: 'Pexels', title: 'Vuelos sobre las nubes', query: 'airplane flying clouds' },
+  { source: 'Mixkit', title: 'Terminales y salas de espera', query: 'airport terminal passengers' },
+  { source: 'Mixkit', title: 'Pasajeros en la puerta de embarque', query: 'passengers boarding airport' },
+  { source: 'Mixkit', title: 'Despegues y aterrizajes', query: 'airplane takeoff landing airport' },
+  { source: 'Mixkit', title: 'Vistas desde la ventanilla', query: 'airplane window clouds' },
+  { source: 'Mixkit', title: 'Aviones en la pista', query: 'aircraft runway airport' },
+  { source: 'Mixkit', title: 'Maletas y equipaje', query: 'airport luggage baggage' },
+  { source: 'Mixkit', title: 'Viajeros en tránsito', query: 'travelers airport walking' },
+  { source: 'Mixkit', title: 'Tripulación y servicio a bordo', query: 'flight attendant airplane cabin' },
+  { source: 'Mixkit', title: 'Vuelos sobre las nubes', query: 'airplane flying clouds' },
+];
+---
+<BaseLayout title="SkyCheap | Encuentra tu próximo vuelo">
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="SkyCheap, inicio">✈ SKYCHEAP</a>
+      <nav aria-label="Navegación principal">
+        <a href="#buscar">Vuelos</a>
+        <a href="#destinos">Inspiración</a>
+        <a href="#videos">Videos</a>
+        <a href="#como-funciona">Cómo funciona</a>
+      </nav>
+      <a class="account" href="#buscar">Mi viaje <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">EL MUNDO TE ESTÁ ESPERANDO</p>
+        <h1>Tu próxima historia empieza en el aeropuerto.</h1>
+        <p class="intro">Compara vuelos disponibles y encuentra la ruta que convierte tus planes en un viaje real.</p>
+        <a class="hero-link" href="#buscar">Encuentra tu vuelo <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-image" role="img" aria-label="Avión sobre las nubes al atardecer"></div>
+      <HeroBackground client:load />
+      <div class="hero-note"><span>01 / 03</span><span>El viaje empieza aquí</span></div>
+    </section>
+
+    <section id="buscar" class="search-section">
+      <div class="section-heading">
+        <p class="eyebrow">BÚSQUEDA EN TIEMPO REAL</p>
+        <h2>Elige ruta. Nosotros buscamos.</h2>
+        <p>Precios y disponibilidad consultados con Duffel. Necesitas una clave de proveedor configurada en la API.</p>
+      </div>
+      <FlightSearch client:load />
+    </section>
+
+    <section id="destinos" class="destinations">
+      <div class="section-heading">
+        <p class="eyebrow">INSPIRACIÓN PARA TU PRÓXIMA ESCAPADA</p>
+        <h2>De la puerta de embarque a cualquier lugar.</h2>
+      </div>
+      <div class="photo-grid">
+        <article class="destination destination-wide">
+          <img
+            src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85"
+            alt="Vista de un avión desde la ventanilla"
+            loading="lazy"
+          />
+          <div><span>EL PLACER DE SALIR</span><h3>Hay un mundo más allá de la puerta.</h3></div>
+        </article>
+        <article class="destination">
+          <img
+            src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=900&q=85"
+            alt="Mapa y artículos para planear un viaje"
+            loading="lazy"
+          />
+          <div><span>PREPARA LAS MALETAS</span><h3>Tu siguiente destino te espera.</h3></div>
+        </article>
+        <article class="destination">
+          <img
+            src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=85"
+            alt="Paisaje montañoso para una escapada"
+            loading="lazy"
+          />
+          <div><span>CAMBIA DE AIRE</span><h3>Haz espacio para descubrir.</h3></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="videos" class="videos">
+      <div class="video-heading">
+        <div>
+          <p class="eyebrow">INSPIRACIÓN EN MOVIMIENTO</p>
+          <h2>El viaje también se imagina.</h2>
+        </div>
+        <p>18 búsquedas seleccionadas de videos de aeropuertos, vuelos y viajeros en Pexels y Mixkit. Abre una colección para ver y elegir clips con su licencia original.</p>
+      </div>
+      <div class="video-grid">
+        {videoTopics.map((video, index) => {
+          const query = encodeURIComponent(video.query);
+          const href = video.source === 'Pexels'
+            ? `https://www.pexels.com/search/videos/${query}/`
+            : `https://mixkit.co/free-stock-video/?q=${query}`;
+          return (
+            <a class="video-card" href={href} target="_blank" rel="noopener noreferrer">
+              <span class="video-number">{String(index + 1).padStart(2, '0')}</span>
+              <span class="video-title">{video.title}</span>
+              <span class="video-source">Ver en {video.source} <span aria-hidden="true">↗</span></span>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <section id="como-funciona" class="closing">
+      <p class="eyebrow">SKYCHEAP</p>
+      <h2>Menos tiempo buscando.<br />Más tiempo viajando.</h2>
+      <a href="#buscar">Buscar un vuelo <span aria-hidden="true">→</span></a>
+    </section>
+
+    <footer>
+      <a class="brand" href="/">✈ SKYCHEAP</a>
+      <span>© {new Date().getFullYear()} SkyCheap · Los vuelos se consultan con el proveedor conectado.</span>
+    </footer>
+  </main>
+</BaseLayout>
+<style>
+  :global(*) { box-sizing: border-box; }
+  :global(html) { scroll-behavior: smooth; }
+  :global(body) { margin: 0; color: #f5f7f8; background: #10191a; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+  :global(a) { color: inherit; }
+  .shell { overflow: hidden; background: #10191a; }
+  .topbar { position: absolute; z-index: 2; top: 0; display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 26px clamp(22px, 6vw, 90px); }
+  .brand { text-decoration: none; font-size: 15px; font-weight: 900; letter-spacing: .16em; }
+  nav { display: flex; gap: 30px; }
+  nav a,.account { text-decoration: none; font-size: 13px; font-weight: 650; }
+  nav a { color: #e5ece9; }
+  .account { border: 1px solid #ffffff75; border-radius: 999px; padding: 10px 16px; }
+  .account span { margin-left: 14px; color: #a6dcce; }
+  .hero { position: relative; display: flex; min-height: 690px; align-items: center; padding: 130px clamp(22px, 10vw, 150px) 90px; isolation: isolate; }
+  .hero::before { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#10191a 0%,#10191ae8 30%,#10191a4d 75%,#10191a33),linear-gradient(0deg,#10191a 0%,transparent 30%); content: ''; }
+  .hero-image { position: absolute; z-index: -2; inset: 0 0 0 28%; background: url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2200&q=90') center 48%/cover; }
+  :global(.background-video) { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero-copy { max-width: 740px; }
+  .eyebrow { color: #a6dcce; font-size: 10px; font-weight: 850; letter-spacing: .19em; }
+  h1 { max-width: 720px; margin: 22px 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(52px, 7.4vw, 100px); font-weight: 400; letter-spacing: -.055em; line-height: .98; }
+  .intro { max-width: 510px; color: #d3ddda; font-size: 17px; line-height: 1.7; }
+  .hero-link { display: inline-flex; gap: 22px; align-items: center; margin-top: 22px; border-bottom: 1px solid #a6dcce; padding: 0 0 9px; color: #f6f7f5; font-size: 13px; font-weight: 750; text-decoration: none; }
+  .hero-link span { color: #a6dcce; font-size: 18px; }
+  .hero-note { position: absolute; right: clamp(22px, 6vw, 90px); bottom: 45px; display: flex; gap: 20px; color: #e0e8e5; font-size: 11px; }
+  .hero-note span:first-child { color: #a6dcce; }
+  .search-section { position: relative; z-index: 1; padding: 60px clamp(20px, 6vw, 90px) 100px; color: #112a2d; background: #f2f5f2; }
+  .section-heading { max-width: 750px; margin: 0 auto 28px; text-align: center; }
+  .section-heading .eyebrow { color: #27776b; }
+  h2 { margin: 10px 0 12px; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(33px, 4.5vw, 58px); font-weight: 400; letter-spacing: -.04em; line-height: 1.07; }
+  .section-heading > p:last-child { color: #647673; font-size: 14px; line-height: 1.6; }
+  .destinations { padding: 100px clamp(20px, 8vw, 120px); background: #172324; }
+  .destinations .section-heading { margin-bottom: 40px; color: #f5f7f8; }
+  .photo-grid { display: grid; max-width: 1200px; margin: 0 auto; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; }
+  .destination { position: relative; min-height: 360px; overflow: hidden; background: #344341; }
+  .destination-wide { grid-row: span 2; min-height: 734px; }
+  .destination img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .destination:hover img { transform: scale(1.04); }
+  .destination::after { position: absolute; inset: 35% 0 0; background: linear-gradient(transparent,#10191ad9); content: ''; }
+  .destination div { position: absolute; z-index: 1; right: 24px; bottom: 25px; left: 24px; }
+  .destination span { color: #a6dcce; font-size: 9px; font-weight: 850; letter-spacing: .16em; }
+  .destination h3 { margin: 10px 0 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(20px, 2.2vw, 30px); font-weight: 400; }
+  .videos { padding: 95px clamp(20px, 8vw, 120px); background: #f2f5f2; color: #112a2d; }
+  .video-heading { display: flex; max-width: 1200px; justify-content: space-between; align-items: end; gap: 35px; margin: 0 auto 34px; }
+  .video-heading .eyebrow { color: #27776b; }
+  .video-heading h2 { max-width: 570px; }
+  .video-heading > p { max-width: 400px; margin: 0 0 14px; color: #647673; font-size: 13px; line-height: 1.7; }
+  .video-grid { display: grid; max-width: 1200px; margin: 0 auto; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .video-card { display: flex; min-height: 116px; flex-direction: column; justify-content: space-between; padding: 17px; border: 1px solid #d7e2dc; background: #fff; color: #112a2d; text-decoration: none; transition: border-color .2s, transform .2s; }
+  .video-card:hover { transform: translateY(-2px); border-color: #27776b; }
+  .video-number { color: #27776b; font-size: 10px; font-weight: 850; letter-spacing: .14em; }
+  .video-title { margin: 14px 0; font-family: Georgia, 'Times New Roman', serif; font-size: 19px; }
+  .video-source { color: #647673; font-size: 11px; font-weight: 750; }
+  .video-source span { color: #27776b; }
+  .closing { padding: 105px 20px 115px; background: #d5e6dd; color: #112a2d; text-align: center; }
+  .closing .eyebrow { color: #27776b; }
+  .closing h2 { margin: 20px 0 27px; }
+  .closing a { display: inline-flex; gap: 25px; align-items: center; border-bottom: 1px solid #27776b; padding-bottom: 8px; color: #112a2d; font-size: 13px; font-weight: 800; text-decoration: none; }
+  footer { display: flex; justify-content: space-between; gap: 22px; align-items: center; padding: 28px clamp(20px, 6vw, 90px); color: #9caeaa; font-size: 11px; }
+  footer .brand { color: #e6eeeb; }
+  @media (max-width: 760px) { .topbar { padding: 20px; } nav { display: none; } .hero { min-height: 670px; padding: 120px 25px 90px; } .hero-image { inset: 0; } .hero::before { background: linear-gradient(90deg,#10191ae8,#10191a85),linear-gradient(0deg,#10191a 0%,transparent 60%); } .hero-note { right: 24px; } .search-section { padding: 55px 14px 70px; } .destinations { padding: 70px 20px; } .photo-grid { grid-template-columns: 1fr 1fr; } .destination { min-height: 290px; } .destination-wide { grid-column: 1 / -1; grid-row: auto; min-height: 430px; } .videos { padding: 70px 20px; } .video-heading { align-items: flex-start; flex-direction: column; gap: 0; } .video-grid { grid-template-columns: repeat(2, 1fr); } footer { align-items: flex-start; flex-direction: column; } }
+  @media (max-width: 440px) { .video-grid { grid-template-columns: 1fr; } }
+</style>

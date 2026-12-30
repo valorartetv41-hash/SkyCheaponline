@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "SkyCheap",
+    "slug": "skycheap",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#07172d"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.skycheap.app"
+    },
+    "android": {
+      "package": "com.skycheap.app"
+    }
+  }
+}
