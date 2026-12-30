@@ -15,6 +15,7 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         services.Configure<DuffelOptions>(configuration.GetSection(DuffelOptions.SectionName));
+        services.Configure<LiveFlightOptions>(configuration.GetSection(LiveFlightOptions.SectionName));
         services.AddSingleton<ISiteSettingsStore>(serviceProvider =>
         {
             var environment = serviceProvider.GetRequiredService<IHostEnvironment>();
@@ -28,6 +29,11 @@ public static class DependencyInjection
             client.Timeout = TimeSpan.FromSeconds(30);
             client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
             client.DefaultRequestHeaders.Add("Duffel-Version", "v2");
+        });
+        services.AddHttpClient<ILiveFlightProvider, ConfiguredLiveFlightProvider>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(10);
+            client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
         });
 
         return services;

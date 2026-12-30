@@ -3,6 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import FlightSearch from '../components/FlightSearch';
 import HeroBackground from '../components/HeroBackground';
 import BrandLogo from '../components/BrandLogo.astro';
+import RouteSimulator from '../components/RouteSimulator';
+import LiveFlightMap from '../components/LiveFlightMap';
 
 const destinations = [
   { name: 'Lisboa', country: 'Portugal', category: 'Ciudad', image: 'photo-1555881400-74d7acaacd8b', price: 'desde 79 €', tag: 'Escapada urbana' },
@@ -40,8 +42,9 @@ const videoTopics = [
       <nav class="side-nav" aria-label="Navegación de viajes">
         <a class="nav-link active" href="#inicio"><span>⌂</span> Resumen</a>
         <a class="nav-link" href="#buscar"><span>⌕</span> Buscar vuelos</a>
+        <a class="nav-link" href="#simulador"><span>✈</span> Simular ruta</a>
         <a class="nav-link" href="#viajes"><span>▣</span> Mis viajes <small>2</small></a>
-        <a class="nav-link" href="#mapa"><span>◎</span> Mapa</a>
+        <a class="nav-link" href="#mapa"><span>◎</span> Vuelos en directo</a>
       </nav>
       <div class="sidebar-label category-label">DESCUBRE</div>
       <nav class="side-nav" aria-label="Categorías de destinos">
@@ -105,6 +108,11 @@ const videoTopics = [
           <FlightSearch client:load />
         </section>
 
+        <section class="map-section" id="simulador">
+          <div class="section-heading"><div><span class="section-kicker">TU VIAJE, PASO A PASO</span><h2>Visualiza el recorrido antes de viajar</h2></div></div>
+          <RouteSimulator client:load />
+        </section>
+
         <section class="destinations-section" id="destinos">
           <div class="section-heading">
             <div><span class="section-kicker">SELECCIONADOS PARA TI</span><h2>Destinos que inspiran</h2></div>
@@ -131,11 +139,8 @@ const videoTopics = [
         </section>
 
         <section class="map-section" id="mapa">
-          <div class="section-heading"><div><span class="section-kicker">INSPIRACIÓN GEOGRÁFICA</span><h2>Tu mundo, por descubrir</h2></div><span class="map-label">MAPA DE DESTINOS</span></div>
-          <div class="map-card">
-            <iframe title="Mapa de destinos para viajar" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-15.0%2C34.0%2C35.0%2C60.0&layer=mapnik" referrerpolicy="no-referrer"></iframe>
-            <div class="map-overlay"><span class="map-pin">✈</span><div><strong>Europa te espera</strong><span>Descubre nuevas rutas</span></div><a href="https://www.openstreetmap.org/#map=4/47.00/10.00" target="_blank" rel="noreferrer">Abrir mapa ↗</a></div>
-          </div>
+          <div class="section-heading"><div><span class="section-kicker">OPERACIONES AÉREAS</span><h2>Vuelos de la aerolínea</h2></div></div>
+          <LiveFlightMap client:load />
         </section>
 
         <section class="video-section" id="videos">

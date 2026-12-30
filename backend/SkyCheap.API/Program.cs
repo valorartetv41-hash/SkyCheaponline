@@ -137,10 +137,20 @@ api.MapPut("/settings/travel-background", async (
     ISiteSettingsStore settingsStore,
     CancellationToken cancellationToken) =>
 {
-    string? normalizedUrl = null;
-    if (!string.IsNullOrWhiteSpace(request.VideoUrl))
+    var requestedUrls = request.VideoUrls
+        ?? (string.IsNullOrWhiteSpace(request.VideoUrl) ? [] : [request.VideoUrl]);
+    if (requestedUrls.Count > 18)
+        return Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            ["videoUrls"] = ["A maximum of 18 background videos can be configured."]
+        });
+
+    var normalizedUrls = new List<string>(requestedUrls.Count);
+    foreach (var url in requestedUrls)
     {
-        if (!Uri.TryCreate(request.VideoUrl, UriKind.Absolute, out var videoUri)
+        if (string.IsNullOrWhiteSpace(url))
+            continue;
+        if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var videoUri)
             || videoUri.Scheme != Uri.UriSchemeHttps
             || !new[] { ".mp4", ".webm", ".ogg" }.Contains(
                 Path.GetExtension(videoUri.AbsolutePath),
@@ -148,25 +158,72 @@ api.MapPut("/settings/travel-background", async (
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["videoUrl"] = ["Provide an HTTPS direct video URL ending in .mp4, .webm, or .ogg."]
+                ["videoUrls"] = ["Every background video must be an HTTPS direct URL ending in .mp4, .webm, or .ogg."]
             });
         }
 
-        normalizedUrl = videoUri.AbsoluteUri;
+        normalizedUrls.Add(videoUri.AbsoluteUri);
     }
 
-    if (request.Enabled && normalizedUrl is null)
+    normalizedUrls = normalizedUrls.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    if (request.Enabled && normalizedUrls.Count == 0)
         return Results.ValidationProblem(new Dictionary<string, string[]>
         {
-            ["videoUrl"] = ["A direct video URL is required when the background video is enabled."]
+            ["videoUrls"] = ["At least one direct video URL is required when the background video is enabled."]
         });
 
     var settings = await settingsStore.SaveTravelBackgroundAsync(
         request.Enabled,
-        normalizedUrl,
+        normalizedUrls,
         cancellationToken);
     return Results.Ok(settings);
 }).RequireAuthorization().WithName("UpdateTravelBackgroundSettings");
+
+api.MapGet("/flights/live", async (
+    ILiveFlightProvider provider,
+    ILogger<Program> logger,
+    CancellationToken cancellationToken) =>
+{
+    try
+    {
+        var flights = await provider.GetFlightsAsync(cancellationToken);
+        return Results.Ok(new
+        {
+            source = "configured-airline-feed",
+            updatedAt = DateTimeOffset.UtcNow,
+            flights
+        });
+    }
+    catch (LiveFlightFeedNotConfiguredException exception)
+    {
+        return Results.Problem(
+            title: "Live airline flight feed is not configured.",
+            detail: exception.Message,
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+    catch (LiveFlightFeedException exception)
+    {
+        logger.LogWarning(exception, "The configured airline live-flight feed is unavailable or invalid.");
+        return Results.Problem(
+            title: "The airline live-flight feed is unavailable.",
+            detail: exception.Message,
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+    catch (HttpRequestException exception)
+    {
+        logger.LogError(exception, "Unable to reach the configured airline live-flight feed.");
+        return Results.Problem(
+            title: "The airline live-flight feed is unavailable.",
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+    catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+    {
+        logger.LogError(exception, "Airline live-flight feed request timed out.");
+        return Results.Problem(
+            title: "The airline live-flight feed timed out.",
+            statusCode: StatusCodes.Status504GatewayTimeout);
+    }
+}).WithName("GetLiveFlights");
 
 api.MapGet("/flights/search", async (
     string origin,
@@ -264,5 +321,8 @@ static bool HasMatchingSecret(string provided, string expected)
         && CryptographicOperations.FixedTimeEquals(providedBytes, expectedBytes);
 }
 
-public sealed record UpdateTravelBackgroundRequest(bool Enabled, string? VideoUrl);
+public sealed record UpdateTravelBackgroundRequest(
+    bool Enabled,
+    string? VideoUrl,
+    IReadOnlyList<string>? VideoUrls = null);
 public sealed record AdminLoginRequest(string Username, string Password);

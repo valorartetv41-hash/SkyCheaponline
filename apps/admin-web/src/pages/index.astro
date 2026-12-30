@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import TravelBackgroundSettings from '../components/TravelBackgroundSettings';
 import AdminHeroBackground from '../components/AdminHeroBackground';
 import BrandLogo from '../components/BrandLogo.astro';
+import LiveFlightMap from '../components/LiveFlightMap';
 
 const metrics = [
   { label: 'RESERVAS HOY', value: '1,284', delta: '+12.8%', icon: '▣', color: 'mint', note: 'Dato de demostración' },
@@ -80,12 +81,8 @@ const activity = [
 
         <section class="operations-grid" id="operaciones">
           <article class="map-panel">
-            <div class="panel-heading"><div><span class="panel-kicker">VISTA GLOBAL</span><h2>Mapa de operaciones</h2></div><a href="https://www.openstreetmap.org/#map=3/28.00/5.00" target="_blank" rel="noreferrer">Abrir mapa ↗</a></div>
-            <div class="admin-map">
-              <iframe title="Mapa mundial de operaciones de SkyCheap" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-42.0%2C-8.0%2C53.0%2C67.0&layer=mapnik" referrerpolicy="no-referrer"></iframe>
-              <div class="map-legend"><span><i class="legend-dot green"></i> Orígenes</span><span><i class="legend-dot purple"></i> Destinos</span><strong>MAPA ILUSTRATIVO</strong></div>
-            </div>
-            <div class="map-summary"><div><span class="summary-icon">✈</span><span><strong>128</strong><small>rutas activas · ejemplo</small></span></div><div><span class="summary-icon purple-icon">◎</span><span><strong>42</strong><small>países · ejemplo</small></span></div><a href="#gestion-vuelos">Ver rutas <span>→</span></a></div>
+            <div class="panel-heading"><div><span class="panel-kicker">VISTA GLOBAL</span><h2>Seguimiento de vuelos</h2></div></div>
+            <LiveFlightMap client:load />
           </article>
 
           <article class="activity-panel" id="reservas">
