@@ -17,7 +17,22 @@ public sealed record FlightOfferDto(
     decimal TotalPrice,
     string Currency);
 
-public interface IFlightProvider
+public sealed record AirportSuggestion(
+    string IataCode,
+    string Name,
+    string? City,
+    string? CountryCode,
+    double? Latitude,
+    double? Longitude);
+
+public interface IAirportSearchProvider
+{
+    Task<IReadOnlyList<AirportSuggestion>> SearchAirportsAsync(
+        string query,
+        CancellationToken cancellationToken);
+}
+
+public interface IFlightProvider : IAirportSearchProvider
 {
     string Name { get; }
     Task<IReadOnlyList<FlightOfferDto>> SearchAsync(

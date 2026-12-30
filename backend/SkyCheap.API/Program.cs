@@ -225,6 +225,47 @@ api.MapGet("/flights/live", async (
     }
 }).WithName("GetLiveFlights");
 
+api.MapGet("/airports/search", async (
+    string q,
+    IAirportSearchProvider provider,
+    ILogger<Program> logger,
+    CancellationToken cancellationToken) =>
+{
+    var query = q.Trim();
+    if (query.Length is < 2 or > 100)
+        return Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            ["q"] = ["Airport search must contain between 2 and 100 characters."]
+        });
+
+    try
+    {
+        var airports = await provider.SearchAirportsAsync(query, cancellationToken);
+        return Results.Ok(new { airports });
+    }
+    catch (DuffelNotConfiguredException exception)
+    {
+        return Results.Problem(
+            title: "Airport search is not configured.",
+            detail: exception.Message,
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+    catch (DuffelApiException exception)
+    {
+        logger.LogWarning(exception, "Duffel airport lookup failed.");
+        return Results.Problem(
+            title: "The airport directory is temporarily unavailable.",
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+    catch (HttpRequestException exception)
+    {
+        logger.LogError(exception, "Unable to reach Duffel airport suggestions.");
+        return Results.Problem(
+            title: "The airport directory is temporarily unavailable.",
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+}).WithName("SearchAirports");
+
 api.MapGet("/flights/search", async (
     string origin,
     string destination,

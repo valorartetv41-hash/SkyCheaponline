@@ -23,13 +23,15 @@ public static class DependencyInjection
                 ?? Path.Combine(environment.ContentRootPath, "App_Data", "site-settings.json");
             return new JsonSiteSettingsStore(filePath);
         });
-        services.AddHttpClient<IFlightProvider, DuffelFlightProvider>(client =>
+        services.AddHttpClient<DuffelFlightProvider>(client =>
         {
             client.BaseAddress = new Uri("https://api.duffel.com/");
             client.Timeout = TimeSpan.FromSeconds(30);
             client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
             client.DefaultRequestHeaders.Add("Duffel-Version", "v2");
         });
+        services.AddTransient<IFlightProvider>(provider => provider.GetRequiredService<DuffelFlightProvider>());
+        services.AddTransient<IAirportSearchProvider>(provider => provider.GetRequiredService<DuffelFlightProvider>());
         services.AddHttpClient<ILiveFlightProvider, ConfiguredLiveFlightProvider>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(10);

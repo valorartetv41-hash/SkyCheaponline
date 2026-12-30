@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandLogo from './BrandLogo.astro';
+
+const { title, active = 'inicio' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const links = [
+  { id: 'inicio', label: 'Inicio', icon: '⌂', href: base },
+  { id: 'buscar', label: 'Buscar vuelos', icon: '⌕', href: `${base}buscar/` },
+  { id: 'simulador', label: 'Simular ruta', icon: '↗', href: `${base}simulador/` },
+  { id: 'destinos', label: 'Destinos', icon: '◎', href: `${base}destinos/` },
+  { id: 'viajes', label: 'Mis viajes', icon: '▣', href: `${base}viajes/` },
+  { id: 'vuelos', label: 'Vuelos en directo', icon: '✈', href: `${base}vuelos/` },
+  { id: 'inspiracion', label: 'Inspiración', icon: '▷', href: `${base}inspiracion/` },
+];
+---
+<BaseLayout title={`SkyCheap | ${title}`}>
+  <div class="client-app">
+    <aside class="client-sidebar" id="client-sidebar">
+      <a class="client-brand" href={base} aria-label="SkyCheap, inicio"><BrandLogo /></a>
+      <span class="side-caption">TU ESPACIO</span>
+      <nav aria-label="Navegación principal">
+        {links.map((link) => <a class:list={['client-link', { active: active === link.id }]} href={link.href}><i>{link.icon}</i><span>{link.label}</span>{link.id === 'viajes' && <small>2</small>}</a>)}
+      </nav>
+      <div class="sidebar-card"><span class="sidebar-card-icon">✦</span><div><strong>Viajar más lejos</strong><small>Descubre destinos nuevos</small></div></div>
+      <a class="client-profile" href={`${base}perfil/`}><span class="profile-avatar">V</span><span><strong>Mi perfil</strong><small>Viajero explorador</small></span><b>···</b></a>
+    </aside>
+    <main class="client-main">
+      <header class="client-topbar">
+        <button class="drawer-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="client-sidebar">☰</button>
+        <a class="mobile-brand" href={base}><BrandLogo /></a>
+        <div class="crumb"><a href={base}>SkyCheap</a><span>/</span><strong>{title}</strong></div>
+        <div class="top-actions"><span class="preview-pill"><i /> TU ESPACIO DE VIAJE</span><a class="top-profile" href={`${base}perfil/`} aria-label="Mi perfil">V</a></div>
+      </header>
+      <div class="client-content"><slot /></div>
+      <nav class="mobile-dock" aria-label="Accesos rápidos">
+        {[links[0], links[1], links[2], links[4], links[5]].map((link) => (
+          <a class:list={['dock-link', { active: active === link.id }]} href={link.href}><i>{link.icon}</i><span>{link.label === 'Simular ruta' ? 'Ruta' : link.label === 'Buscar vuelos' ? 'Buscar' : link.label === 'Vuelos en directo' ? 'Mapa' : link.label}</span></a>
+        ))}
+      </nav>
+    </main>
+  </div>
+</BaseLayout>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.drawer-toggle');
+  const sidebar = document.querySelector<HTMLElement>('#client-sidebar');
+  button?.addEventListener('click', () => {
+    const expanded = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!expanded));
+    sidebar?.classList.toggle('drawer-open', !expanded);
+  });
+</script>
+
+<style is:global>
+  :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark}
+  *{box-sizing:border-box}html{min-width:320px;background:#080c13;scroll-behavior:smooth}body{margin:0;background:#080c13;color:#eef3fb}a{color:inherit;text-decoration:none}button,input,select{font:inherit}
+  .client-app{min-height:100vh}.client-sidebar{position:fixed;z-index:8;inset:0 auto 0 0;display:flex;width:244px;flex-direction:column;border-right:1px solid #182131;padding:20px 15px;background:#0b111b}.client-brand{display:grid;height:64px;place-items:center;margin-bottom:27px}.client-brand .skc-logo{transform:scale(.88)}.side-caption{padding:0 11px;color:#728197;font-size:9px;font-weight:850;letter-spacing:.16em}.client-sidebar nav{display:grid;gap:5px;margin-top:12px}.client-link{display:flex;min-height:43px;align-items:center;gap:12px;border:1px solid transparent;border-radius:10px;padding:0 11px;color:#aeb9ca;font-size:12px;font-weight:650;transition:background .16s,border-color .16s,color .16s}.client-link i{display:grid;width:22px;height:22px;place-items:center;color:#9aafc8;font-size:16px;font-style:normal}.client-link:hover,.client-link.active{border-color:#1e3850;background:#112238;color:#fff}.client-link.active i{color:#38d1dc}.client-link small{margin-left:auto;border-radius:20px;padding:3px 7px;background:#1c2a3d;color:#68d8df;font-size:9px}.sidebar-card{display:flex;gap:10px;align-items:center;margin-top:auto;border:1px solid #273142;border-radius:12px;padding:11px;background:linear-gradient(135deg,#151e2b,#101722)}.sidebar-card-icon{display:grid;width:31px;height:31px;place-items:center;border-radius:9px;background:#33271e;color:#ffb15d}.sidebar-card div,.client-profile>span:nth-child(2){display:grid;gap:4px}.sidebar-card strong,.client-profile strong{font-size:10px}.sidebar-card small,.client-profile small{color:#8897aa;font-size:9px}.client-profile{display:flex;align-items:center;gap:9px;padding:14px 3px 3px}.profile-avatar,.top-profile{display:grid;width:31px;height:31px;place-items:center;border-radius:50%;background:linear-gradient(140deg,#ffb05c,#d65a72);color:#fff;font-size:11px;font-weight:850}.client-profile>b{margin-left:auto;color:#758399;font-size:16px}.client-main{min-height:100vh;margin-left:244px}.client-topbar{position:sticky;z-index:6;top:0;display:flex;height:66px;align-items:center;justify-content:space-between;border-bottom:1px solid #182131;padding:0 32px;background:#0b111beF;backdrop-filter:blur(16px)}.crumb{display:flex;align-items:center;gap:10px;color:#7d899b;font-size:11px}.crumb a{color:#97a5b9}.crumb span{color:#3b4554}.crumb strong{color:#e6ecf4;font-weight:650}.top-actions{display:flex;align-items:center;gap:13px}.preview-pill{display:flex;gap:7px;align-items:center;border:1px solid #263344;border-radius:20px;padding:7px 10px;color:#9babc1;font-size:8px;font-weight:800;letter-spacing:.08em}.preview-pill i{width:6px;height:6px;border-radius:50%;background:#4adac6}.top-profile{width:29px;height:29px}.mobile-brand,.drawer-toggle,.mobile-dock{display:none}.client-content{width:min(1460px,100%);margin:0 auto;padding:28px 32px 42px}
+  .page-heading{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:0 0 20px}.page-heading>div:first-child{max-width:760px}.page-eyebrow{margin:0 0 8px;color:#56c8d7;font-size:9px;font-weight:850;letter-spacing:.16em}.page-heading h1{margin:0;color:#f3f6fa;font-size:clamp(27px,3vw,39px);letter-spacing:-.055em;line-height:1.1}.page-heading p:not(.page-eyebrow){max-width:650px;margin:9px 0 0;color:#94a1b3;font-size:12px;line-height:1.65}.page-heading .heading-action{display:inline-flex;align-items:center;gap:9px;min-height:39px;border:1px solid #2b4057;border-radius:9px;padding:0 13px;background:#101c2a;color:#dffbfa;font-size:10px;font-weight:750}.heading-action:hover{border-color:#3acbd1}
+  .surface-card{border:1px solid #202b3a;border-radius:15px;background:#0d141f}.section-label{margin:0 0 12px;color:#7d8ba0;font-size:9px;font-weight:850;letter-spacing:.14em}.shortcut-grid,.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.shortcut-card{display:grid;min-height:136px;grid-template-columns:42px 1fr 20px;align-items:start;gap:12px;border:1px solid #202d3d;border-radius:14px;padding:16px;background:linear-gradient(145deg,#101925,#0c121b);transition:border-color .18s,transform .18s}.shortcut-card:hover{transform:translateY(-2px);border-color:#2f8eaa}.shortcut-icon{display:grid;width:39px;height:39px;place-items:center;border:1px solid #24425a;border-radius:11px;background:#12273a;color:#62d4da;font-size:17px}.shortcut-card h2{margin:2px 0 6px;color:#edf2f9;font-size:14px}.shortcut-card p{margin:0;color:#8f9daf;font-size:10px;line-height:1.55}.shortcut-arrow{justify-self:end;color:#5bcbd2;font-size:17px}.stat-card{display:grid;gap:9px;border:1px solid #202b3a;border-radius:13px;padding:15px;background:#0d141f}.stat-card span{color:#8391a5;font-size:8px;font-weight:800;letter-spacing:.1em}.stat-card strong{color:#f1f5fa;font-size:25px;letter-spacing:-.045em}.stat-card small{color:#7d8c9f;font-size:9px}.banner-card{position:relative;overflow:hidden;border:1px solid #23384e;border-radius:17px;padding:25px;background:radial-gradient(circle at 85% 25%,#16425b 0,transparent 32%),linear-gradient(110deg,#101a28,#101824 62%,#10283a);}.banner-card:after{position:absolute;right:9%;top:-55px;width:235px;height:235px;border:1px solid #40b9ce35;border-radius:50%;box-shadow:0 0 0 28px #40b9ce0b,0 0 0 60px #40b9ce08;content:""}.banner-card h2{position:relative;z-index:1;margin:5px 0 8px;font-size:25px;letter-spacing:-.045em}.banner-card p{position:relative;z-index:1;max-width:500px;margin:0;color:#9ba9bb;font-size:11px;line-height:1.7}.banner-card a{position:relative;z-index:1;display:inline-flex;gap:9px;align-items:center;margin-top:16px;border-radius:8px;padding:10px 13px;background:#0c9aa6;color:white;font-size:10px;font-weight:800}.list-card{overflow:hidden;border:1px solid #202b3a;border-radius:14px;background:#0d141f}.list-card>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 17px}.list-card>header h2{margin:0;font-size:14px}.list-row{display:flex;align-items:center;gap:12px;border-top:1px solid #ffffff0c;padding:13px 17px}.list-row strong{font-size:11px}.list-row span{display:block;margin-top:4px;color:#8997a9;font-size:9px}.list-row>a{margin-left:auto;color:#53ccd7;font-size:10px;font-weight:750}.notice-card{border:1px solid #463b29;border-radius:11px;padding:12px 14px;background:#1d1a15;color:#e8c98b;font-size:10px;line-height:1.55}.tile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.detail-tile{border:1px solid #202b3a;border-radius:13px;padding:15px;background:#0d141f}.detail-tile>span{color:#58cad5;font-size:8px;font-weight:850;letter-spacing:.11em}.detail-tile h3{margin:7px 0;color:#edf2f9;font-size:13px}.detail-tile p{margin:0;color:#909db0;font-size:10px;line-height:1.6}
+  @media(max-width:1000px){.client-content{padding-right:20px;padding-left:20px}.client-topbar{padding:0 20px}.shortcut-grid,.tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:760px){.client-sidebar{inset:0 auto 0 0;transform:translateX(-102%);transition:transform .2s;box-shadow:18px 0 50px #0008}.client-sidebar.drawer-open{transform:translateX(0)}.client-main{margin:0;padding-bottom:72px}.client-topbar{height:58px;padding:0 13px}.drawer-toggle{display:grid;width:32px;height:32px;place-items:center;border:1px solid #243145;border-radius:9px;background:#101925;color:#d9e3f1}.mobile-brand{display:flex;margin-right:auto;margin-left:9px;overflow:hidden;width:104px;height:38px;align-items:center}.mobile-brand .skc-logo{transform:scale(.72);transform-origin:left center}.crumb{display:none}.top-actions{margin-left:auto}.preview-pill{display:none}.client-content{padding:20px 14px 26px}.mobile-dock{position:fixed;z-index:7;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #202a39;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#0c121df5;backdrop-filter:blur(15px)}.dock-link{display:grid;justify-items:center;gap:4px;color:#8290a3;font-size:8px}.dock-link i{font-size:16px;font-style:normal}.dock-link.active{color:#5bd2d5}.page-heading{align-items:flex-start;flex-direction:column}.page-heading .heading-action{align-self:stretch;justify-content:center}.shortcut-grid,.metric-grid,.tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.banner-card{padding:20px}.banner-card:after{right:-80px}.list-row{padding:12px}.list-row>a{font-size:9px}}
+  @media(max-width:430px){.shortcut-grid,.metric-grid,.tile-grid{grid-template-columns:1fr}.shortcut-card{min-height:112px}.stat-card{grid-template-columns:1fr auto}.stat-card small{grid-column:1/-1}}
+</style>

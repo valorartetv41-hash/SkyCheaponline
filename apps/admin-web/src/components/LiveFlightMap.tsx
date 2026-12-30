@@ -34,6 +34,7 @@ export default function LiveFlightMap() {
   const [status, setStatus] = useState(previewOnly ? 'Vista previa · API no desplegada' : 'Conectando feed de aerolínea…');
   const [selectedFlight, setSelectedFlight] = useState<LiveFlight | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [mapMode, setMapMode] = useState<'2d' | '3d'>('2d');
 
   useEffect(() => {
     if (previewOnly) return;
@@ -74,10 +75,16 @@ export default function LiveFlightMap() {
     <section className="live-ops-map">
       <div className="ops-map-heading">
         <div><span>MONITOREO DE FLOTA</span><h3>Vuelos en directo</h3></div>
-        <div className="ops-feed-status"><i className={flights.length ? 'connected' : ''} />{status}</div>
+        <div className="ops-heading-actions">
+          <div className="ops-view-toggle" aria-label="Vista del mapa">
+            <button aria-pressed={mapMode === '2d'} onClick={() => setMapMode('2d')} type="button">2D</button>
+            <button aria-pressed={mapMode === '3d'} onClick={() => setMapMode('3d')} type="button">3D</button>
+          </div>
+          <div className="ops-feed-status"><i className={flights.length ? 'connected' : ''} />{status}</div>
+        </div>
       </div>
-      <div className="ops-map-frame">
-        <svg aria-label="Mapa en directo de vuelos de la aerolínea" role="img" viewBox="0 0 900 400">
+      <div className={`ops-map-frame ${mapMode === '3d' ? 'globe-view' : ''}`}>
+        <svg aria-label={`Mapa ${mapMode === '3d' ? 'globo 3D' : '2D'} en directo de vuelos de la aerolínea`} className="ops-world-map" role="img" viewBox="0 0 900 400" style={{ transform: `scale(${zoom})` }}>
           <defs>
             <pattern height="40" id="ops-grid" patternUnits="userSpaceOnUse" width="60"><path d="M60 0H0V40" fill="none" stroke="#24508a" strokeOpacity=".25" /></pattern>
             <radialGradient id="ops-glow"><stop stopColor="#0b4fae" stopOpacity=".36" /><stop offset="1" stopColor="#071b43" stopOpacity="0" /></radialGradient>
@@ -113,18 +120,26 @@ export default function LiveFlightMap() {
         .ops-map-heading>div:first-child>span{color:#92afd6;font-size:7px;font-weight:850;letter-spacing:.13em}
         .ops-map-heading h3{margin:4px 0 0;font-size:14px}
         .ops-feed-status{display:flex;align-items:center;gap:6px;color:#bdcce2;font-size:8px;text-align:right}
+        .ops-heading-actions{display:flex;align-items:center;gap:11px}
+        .ops-view-toggle{display:flex;gap:3px;border:1px solid #29374b;border-radius:7px;padding:3px;background:#0a1422}
+        .ops-view-toggle button{min-width:28px;border:0;border-radius:5px;padding:5px 7px;background:transparent;color:#96a7bb;font-size:8px;font-weight:850;cursor:pointer}
+        .ops-view-toggle button[aria-pressed="true"]{background:#133c50;color:#6de2e1}
         .ops-feed-status i,.ops-live-count i{width:6px;height:6px;border-radius:50%;background:#f47b16}
         .ops-feed-status i.connected{background:#3bd18a;box-shadow:0 0 9px #3bd18a}
-        .ops-map-frame{position:relative;overflow:hidden;background:#071b43}
-        .ops-map-frame svg{display:block;width:100%;height:auto;min-height:195px}
+        .ops-map-frame{position:relative;overflow:hidden;background:#07101e}
+        .ops-map-frame svg{position:relative;z-index:1;display:block;width:100%;height:auto;min-height:195px;transform-origin:center;transition:transform .2s}
+        .ops-map-frame.globe-view{display:grid;min-height:440px;place-items:center;background:radial-gradient(ellipse at 50% 48%,#0b2945 0,#07101e 66%)}
+        .ops-map-frame.globe-view:before{position:absolute;top:50%;left:50%;width:min(78%,650px);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid #278ddb88;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#143c60 0,#081b34 43%,#050c18 78%);box-shadow:inset -35px -4px 55px #02060d,0 0 44px #1675c633;content:""}
+        .ops-map-frame.globe-view:after{position:absolute;top:50%;left:50%;width:min(78%,650px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:repeating-radial-gradient(ellipse at center,transparent 0 27%,#3687c525 27.2% 27.45%,transparent 27.7% 48%),linear-gradient(90deg,transparent 49.7%,#4597d626 49.9% 50.1%,transparent 50.3%);content:"";pointer-events:none}
+        .ops-map-frame.globe-view .ops-world-map{width:min(77%,640px);height:min(77vw,530px);min-height:0;aspect-ratio:1;overflow:hidden;border-radius:50%;clip-path:circle(49% at 50% 50%);filter:drop-shadow(14px 10px 18px #0008)}
         .ops-aircraft{cursor:pointer}.ops-aircraft circle{fill:#0866f5;fill-opacity:.2}.ops-aircraft text{fill:#fff;font-size:17px;stroke:#071b43;stroke-width:2px;paint-order:stroke}
         .ops-pulse{animation:opsPulse 2s infinite}@keyframes opsPulse{0%,100%{r:10;fill-opacity:.18}50%{r:16;fill-opacity:.04}}
         .ops-selected circle{fill:none;stroke:#ff8a2a;stroke-width:2}.ops-selected text{fill:#fff;font-size:10px;text-anchor:middle;stroke:#071b43;stroke-width:3px;paint-order:stroke}
-        .ops-map-tools{position:absolute;top:9px;left:9px;display:flex;align-items:center;gap:4px}.ops-map-tools button{width:25px;height:25px;border:0;border-radius:6px;background:#fff;color:#071b43;font-size:16px;cursor:pointer}.ops-map-tools span{margin-left:3px;color:#d4e0f4;font-size:7px}
+        .ops-map-tools{position:absolute;z-index:2;top:9px;left:9px;display:flex;align-items:center;gap:4px}.ops-map-tools button{width:25px;height:25px;border:1px solid #ffffff32;border-radius:6px;background:#101b2b;color:#e7f3ff;font-size:16px;cursor:pointer}.ops-map-tools span{margin-left:3px;color:#d4e0f4;font-size:7px}
         .ops-live-count{position:absolute;bottom:9px;left:9px;display:flex;align-items:center;gap:6px;border:1px solid #ffffff32;border-radius:6px;padding:7px 8px;background:#071b43df;color:white;font-size:7px;font-weight:750}
         .ops-map-footer{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;color:#aebfd7;font-size:7px}
         .ops-flight-detail{display:flex;flex-wrap:wrap;gap:9px;align-items:center;border-top:1px solid #24436f;padding:9px 12px;font-size:8px}.ops-flight-detail span{color:#b6c9e3}.ops-flight-detail button{margin-left:auto;border:0;background:none;color:#ff9b50;cursor:pointer}
-        @media(max-width:540px){.ops-map-heading{align-items:flex-start;flex-direction:column}.ops-feed-status{text-align:left}.ops-map-frame svg{min-height:180px}.ops-map-footer{flex-direction:column}}
+        @media(max-width:540px){.ops-map-heading{align-items:flex-start;flex-direction:column}.ops-heading-actions{align-items:flex-start;flex-direction:column}.ops-feed-status{text-align:left}.ops-map-frame svg{min-height:180px}.ops-map-frame.globe-view{min-height:330px}.ops-map-frame.globe-view .ops-world-map{width:90%;height:88vw}.ops-map-frame.globe-view:before,.ops-map-frame.globe-view:after{width:90%}.ops-map-footer{flex-direction:column}}
       `}</style>
     </section>
   );

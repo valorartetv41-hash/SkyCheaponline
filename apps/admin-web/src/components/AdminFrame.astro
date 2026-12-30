@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandLogo from './BrandLogo.astro';
+
+const { title, active = 'resumen' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const sections = [
+  { id: 'resumen', label: 'Resumen', icon: '⌂', path: '' },
+  { id: 'operaciones', label: 'Mapa de operaciones', icon: '◎', path: 'operaciones/' },
+  { id: 'reservas', label: 'Reservas', icon: '▤', path: 'reservas/' },
+  { id: 'vuelos', label: 'Vuelos y ofertas', icon: '✈', path: 'vuelos/' },
+  { id: 'clientes', label: 'Clientes', icon: '◉', path: 'clientes/' },
+  { id: 'finanzas', label: 'Finanzas', icon: '◒', path: 'finanzas/' },
+  { id: 'equipo', label: 'Equipo y ventas', icon: '♧', path: 'equipo/' },
+  { id: 'analitica', label: 'Analítica', icon: '▥', path: 'analitica/' },
+  { id: 'apariencia', label: 'Apariencia', icon: '◐', path: 'apariencia/' },
+  { id: 'integraciones', label: 'Integraciones', icon: '⌘', path: 'integraciones/' },
+  { id: 'seguridad', label: 'Seguridad', icon: '◇', path: 'seguridad/' },
+];
+---
+<BaseLayout title={`SkyCheap | ${title}`}>
+  <div class="admin-app">
+    <aside class="admin-sidebar" id="admin-sidebar">
+      <a class="admin-brand" href={base} aria-label="SkyCheap, resumen"><BrandLogo /><span>OPERATIONS CENTER</span></a>
+      <p class="admin-nav-label">PANEL DE GESTIÓN</p>
+      <nav aria-label="Secciones de administración">
+        {sections.map((section) => <a class:list={['admin-link', { active: active === section.id }]} href={`${base}${section.path}`}><i>{section.icon}</i><span>{section.label}</span>{section.id === 'operaciones' && <small>LIVE</small>}</a>)}
+      </nav>
+      <div class="admin-side-foot"><span class="admin-health-dot" /><span><strong>Feed aéreo</strong><small>Estado desde API</small></span><a href={`${base}operaciones/`} aria-label="Ver mapa de operaciones">↗</a></div>
+      <a class="admin-account" href={`${base}seguridad/`}><span>A</span><div><strong>Administrador</strong><small>Centro de operaciones</small></div><b>···</b></a>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <button class="admin-drawer-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="admin-sidebar">☰</button>
+        <div class="admin-crumb"><a href={base}>SkyCheap</a><span>/</span><strong>{title}</strong></div>
+        <div class="admin-top-actions"><span class="admin-live-badge"><i /> PANEL OPERATIVO</span><a href={`${base}seguridad/`} class="admin-user" aria-label="Cuenta de administrador">A</a></div>
+      </header>
+      <div class="admin-content"><slot /></div>
+      <nav class="admin-mobile-dock" aria-label="Accesos de administración">
+        {[sections[0], sections[1], sections[2], sections[3], sections[8]].map((section) => (
+          <a class:list={['admin-dock-link', { active: active === section.id }]} href={`${base}${section.path}`}><i>{section.icon}</i><span>{section.id === 'operaciones' ? 'Mapa' : section.label === 'Apariencia' ? 'Ajustes' : section.label}</span></a>
+        ))}
+      </nav>
+    </main>
+  </div>
+</BaseLayout>
+
+<script>
+  const menuButton = document.querySelector<HTMLButtonElement>('.admin-drawer-toggle');
+  const sidebar = document.querySelector<HTMLElement>('#admin-sidebar');
+  menuButton?.addEventListener('click', () => {
+    const expanded = menuButton.getAttribute('aria-expanded') === 'true';
+    menuButton.setAttribute('aria-expanded', String(!expanded));
+    sidebar?.classList.toggle('drawer-open', !expanded);
+  });
+</script>
+
+<style is:global>
+  :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark}
+  *{box-sizing:border-box}html{min-width:320px;background:#070b12}body{margin:0;background:#070b12;color:#edf2fa}a{color:inherit;text-decoration:none}button,input,select{font:inherit}
+  .admin-app{min-height:100vh}.admin-sidebar{position:fixed;z-index:8;inset:0 auto 0 0;display:flex;width:252px;flex-direction:column;border-right:1px solid #192331;padding:17px 13px 13px;background:#0a1019}.admin-brand{display:grid;height:64px;place-items:center;gap:1px;margin-bottom:23px}.admin-brand .skc-logo{transform:scale(.78)}.admin-brand>span{color:#718097;font-size:7px;font-weight:850;letter-spacing:.19em}.admin-nav-label{margin:0;padding:0 10px;color:#728197;font-size:8px;font-weight:850;letter-spacing:.15em}.admin-sidebar nav{display:grid;gap:4px;margin-top:11px}.admin-link{display:flex;min-height:39px;align-items:center;gap:10px;border:1px solid transparent;border-radius:9px;padding:0 9px;color:#9caabd;font-size:10px;font-weight:650;transition:background .16s,border-color .16s,color .16s}.admin-link i{display:grid;width:19px;height:19px;place-items:center;color:#879cb5;font-size:14px;font-style:normal}.admin-link:hover,.admin-link.active{border-color:#18354b;background:#102034;color:#eef5ff}.admin-link.active i{color:#39ced8}.admin-link small{margin-left:auto;border:1px solid #24506a;border-radius:5px;padding:3px 5px;color:#68d8df;font-size:7px;font-weight:850;letter-spacing:.07em}.admin-side-foot{display:flex;align-items:center;gap:8px;margin-top:auto;border:1px solid #202b39;border-radius:10px;padding:10px;background:#0e1621}.admin-health-dot{width:7px;height:7px;border-radius:50%;background:#ffb34e;box-shadow:0 0 10px #ffb34e66}.admin-side-foot>span:nth-child(2),.admin-account div{display:grid;gap:3px}.admin-side-foot strong,.admin-account strong{font-size:9px}.admin-side-foot small,.admin-account small{color:#8190a3;font-size:8px}.admin-side-foot>a{margin-left:auto;color:#58cbd4}.admin-account{display:flex;align-items:center;gap:9px;padding:13px 2px 2px}.admin-account>span,.admin-user{display:grid;width:29px;height:29px;place-items:center;border-radius:50%;background:linear-gradient(135deg,#f1a15a,#d65d76);color:#fff;font-size:10px;font-weight:850}.admin-account>b{margin-left:auto;color:#8291a4}.admin-main{min-height:100vh;margin-left:252px}.admin-topbar{position:sticky;z-index:6;top:0;display:flex;height:62px;align-items:center;justify-content:space-between;border-bottom:1px solid #192331;padding:0 27px;background:#0a1019ed;backdrop-filter:blur(16px)}.admin-crumb{display:flex;align-items:center;gap:10px;color:#758399;font-size:10px}.admin-crumb a{color:#98a7bb}.admin-crumb span{color:#394352}.admin-crumb strong{color:#e5ebf3;font-weight:650}.admin-top-actions{display:flex;align-items:center;gap:12px}.admin-live-badge{display:flex;align-items:center;gap:7px;border:1px solid #24313e;border-radius:20px;padding:7px 10px;color:#9caabd;font-size:7px;font-weight:850;letter-spacing:.09em}.admin-live-badge i{width:6px;height:6px;border-radius:50%;background:#50d5c4}.admin-user{width:27px;height:27px}.admin-drawer-toggle,.admin-mobile-dock{display:none}.admin-content{width:min(1600px,100%);margin:0 auto;padding:25px 27px 40px}
+  .admin-page-heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}.admin-page-heading>div:first-child{max-width:800px}.admin-eyebrow{margin:0 0 8px;color:#58cdd6;font-size:8px;font-weight:850;letter-spacing:.16em}.admin-page-heading h1{margin:0;color:#f2f5fa;font-size:clamp(25px,2.8vw,36px);letter-spacing:-.055em;line-height:1.1}.admin-page-heading p:not(.admin-eyebrow){max-width:700px;margin:8px 0 0;color:#8e9caf;font-size:11px;line-height:1.6}.admin-heading-action{display:inline-flex;min-height:36px;align-items:center;gap:8px;border:1px solid #2a4052;border-radius:8px;padding:0 12px;background:#101925;color:#dce6f1;font-size:9px;font-weight:750}.admin-heading-action:hover{border-color:#41bfc7}.admin-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.admin-metric{display:grid;gap:9px;border:1px solid #202b39;border-radius:12px;padding:13px;background:linear-gradient(145deg,#101722,#0d131d)}.admin-metric>span{color:#8190a3;font-size:7px;font-weight:850;letter-spacing:.11em}.admin-metric strong{color:#f1f5fa;font-size:22px;letter-spacing:-.05em}.admin-metric small{color:#7d8b9e;font-size:8px}.admin-shortcuts,.admin-modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.admin-shortcut{display:grid;grid-template-columns:36px 1fr 15px;gap:10px;align-items:start;min-height:92px;border:1px solid #202b39;border-radius:12px;padding:12px;background:#0d141e;transition:border-color .15s,transform .15s}.admin-shortcut:hover{transform:translateY(-1px);border-color:#2b819a}.admin-shortcut i{display:grid;width:34px;height:34px;place-items:center;border:1px solid #284358;border-radius:9px;background:#122332;color:#55d0d7;font-size:14px;font-style:normal}.admin-shortcut strong{font-size:10px}.admin-shortcut p{margin:5px 0 0;color:#8694a6;font-size:8px;line-height:1.5}.admin-shortcut>b{color:#55c9d2}.admin-panel{border:1px solid #202b39;border-radius:13px;background:#0d141e}.admin-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 15px}.admin-panel-heading h2{margin:0;font-size:13px}.admin-panel-heading p{margin:4px 0 0;color:#8694a6;font-size:8px}.admin-panel-heading>a{color:#59ccd6;font-size:9px;font-weight:750}.admin-micro-list{overflow:hidden;border:1px solid #202b39;border-radius:12px;background:#0d141e}.admin-micro-row{display:flex;align-items:center;gap:10px;border-top:1px solid #ffffff0d;padding:11px 13px}.admin-micro-row:first-child{border-top:0}.admin-micro-row>i{width:7px;height:30px;border-radius:5px;background:#41cbd1}.admin-micro-row strong{font-size:9px}.admin-micro-row span{display:block;margin-top:4px;color:#8492a5;font-size:8px}.admin-micro-row>a{margin-left:auto;color:#58cad4;font-size:8px}.admin-callout{border:1px solid #493b2a;border-radius:10px;padding:11px 13px;background:#1e1a14;color:#e7c98f;font-size:9px;line-height:1.6}.admin-map-wrap{border:1px solid #202b39;border-radius:14px;overflow:hidden;background:#0d141e}.admin-map-wrap .live-ops-map{border:0;border-radius:0}.admin-section-space{margin-top:18px}.admin-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-info-card{border:1px solid #202b39;border-radius:11px;padding:13px;background:#0d141e}.admin-info-card span{color:#56cbd4;font-size:7px;font-weight:850;letter-spacing:.12em}.admin-info-card h3{margin:6px 0;font-size:11px}.admin-info-card p{margin:0;color:#8795a7;font-size:9px;line-height:1.6}
+  @media(max-width:1050px){.admin-content{padding-right:19px;padding-left:19px}.admin-shortcuts,.admin-modules{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:760px){.admin-sidebar{transform:translateX(-102%);transition:transform .2s;box-shadow:18px 0 50px #0008}.admin-sidebar.drawer-open{transform:translateX(0)}.admin-main{margin:0;padding-bottom:72px}.admin-topbar{height:57px;padding:0 12px}.admin-drawer-toggle{display:grid;width:31px;height:31px;place-items:center;border:1px solid #263344;border-radius:8px;background:#111a26;color:#dde7f3}.admin-crumb{margin-right:auto;margin-left:9px}.admin-top-actions{gap:7px}.admin-live-badge{display:none}.admin-content{padding:19px 13px 28px}.admin-page-heading{align-items:flex-start;flex-direction:column}.admin-page-heading .admin-heading-action{align-self:stretch;justify-content:center}.admin-mobile-dock{position:fixed;z-index:7;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #1d2836;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#0a1019f5;backdrop-filter:blur(15px)}.admin-dock-link{display:grid;justify-items:center;gap:4px;color:#8290a3;font-size:7px}.admin-dock-link i{font-size:15px;font-style:normal}.admin-dock-link.active{color:#55cdd5}}
+  @media(max-width:450px){.admin-shortcuts,.admin-modules,.admin-info-grid{grid-template-columns:1fr}.admin-metrics{gap:7px}.admin-metric{padding:10px}.admin-metric strong{font-size:19px}.admin-crumb{font-size:8px}}
+</style>

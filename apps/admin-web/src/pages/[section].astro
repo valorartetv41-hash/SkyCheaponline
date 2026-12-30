@@ -1,0 +1,102 @@
+---
+import AdminFrame from '../components/AdminFrame.astro';
+import LiveFlightMap from '../components/LiveFlightMap';
+import TravelBackgroundSettings from '../components/TravelBackgroundSettings';
+
+const pages = [
+  { id: 'operaciones', title: 'Mapa de operaciones', eyebrow: 'MONITOREO DE AEROLÍNEA', description: 'Revisa las posiciones del feed de vuelos conectado. Cambia entre la vista cartográfica 2D y el globo 3D.', active: 'operaciones' },
+  { id: 'reservas', title: 'Reservas', eyebrow: 'GESTIÓN DE CLIENTES', description: 'Espacio de consulta de reservas; los datos aparecerán al conectar la API y la base de datos.', active: 'reservas' },
+  { id: 'vuelos', title: 'Vuelos y ofertas', eyebrow: 'PROVEEDORES AÉREOS', description: 'Comprueba el estado de la búsqueda de vuelos y el proveedor de tarifas.', active: 'vuelos' },
+  { id: 'clientes', title: 'Clientes', eyebrow: 'PERFILES DE VIAJEROS', description: 'Módulo preparado para gestionar clientes cuando se conecte el servicio de identidad.', active: 'clientes' },
+  { id: 'finanzas', title: 'Finanzas', eyebrow: 'PAGOS Y CONCILIACIÓN', description: 'Consulta movimientos, pagos y reembolsos tras conectar el proveedor de pagos.', active: 'finanzas' },
+  { id: 'equipo', title: 'Equipo y ventas', eyebrow: 'GESTIÓN COMERCIAL', description: 'Administra el equipo y sus permisos cuando se conecte el servicio de usuarios.', active: 'equipo' },
+  { id: 'analitica', title: 'Analítica', eyebrow: 'RENDIMIENTO DE LA PLATAFORMA', description: 'Las métricas se activarán al conectar fuentes de reservas, pagos y tráfico.', active: 'analitica' },
+  { id: 'apariencia', title: 'Apariencia', eyebrow: 'MARCA Y EXPERIENCIA', description: 'Configura la lista de videos de fondo que comparten el panel de clientes y administración.', active: 'apariencia' },
+  { id: 'integraciones', title: 'Integraciones', eyebrow: 'SERVICIOS CONECTADOS', description: 'Prepara los proveedores de viajes, el feed operativo y el almacenamiento.', active: 'integraciones' },
+  { id: 'seguridad', title: 'Seguridad', eyebrow: 'ACCESOS Y CONFIGURACIÓN', description: 'Las credenciales se gestionan en el servidor; nunca se muestran en el navegador.', active: 'seguridad' },
+];
+export function getStaticPaths() {
+  return ['operaciones', 'reservas', 'vuelos', 'clientes', 'finanzas', 'equipo', 'analitica', 'apariencia', 'integraciones', 'seguridad']
+    .map((section) => ({ params: { section } }));
+}
+const { section } = Astro.params;
+const page = pages.find((item) => item.id === section);
+if (!page) throw new Error(`Unknown admin section: ${section}`);
+const base = import.meta.env.BASE_URL;
+const info = {
+  reservas: [
+    { label: 'FUENTE DE DATOS', title: 'API de reservas', detail: 'Conecta un endpoint de reservas para consultar actividad de clientes.' },
+    { label: 'ESTADOS', title: 'Confirmación y cambios', detail: 'Configura estados de reserva, cambios y cancelaciones en el backend.' },
+  ],
+  vuelos: [
+    { label: 'BÚSQUEDA DE OFERTAS', title: 'Duffel', detail: 'Las ofertas se solicitan al buscar una ruta; la API puede devolver compañías distintas.' },
+    { label: 'SEGUIMIENTO', title: 'Feed de la aerolínea', detail: 'Configura LiveFlights__FeedUrl en el servidor para mostrar aeronaves en el mapa.' },
+  ],
+  clientes: [
+    { label: 'IDENTIDAD', title: 'Cuentas de viajeros', detail: 'Requiere una base de datos y un proveedor de autenticación.' },
+    { label: 'PREFERENCIAS', title: 'Perfil de viaje', detail: 'Conecta el servicio de clientes para guardar preferencias y viajes.' },
+  ],
+  finanzas: [
+    { label: 'PAGOS', title: 'Proveedor de pagos', detail: 'Conecta el sistema de pagos antes de procesar cargos o reembolsos.' },
+    { label: 'REPORTES', title: 'Conciliación', detail: 'Los informes solo se mostrarán con movimientos de una fuente real.' },
+  ],
+  equipo: [
+    { label: 'USUARIOS', title: 'Cuentas del equipo', detail: 'Define roles y cuentas desde el servicio de identidad del backend.' },
+    { label: 'VENTAS', title: 'Comisiones', detail: 'Configura reglas comerciales una vez conectado el modelo de reservas.' },
+  ],
+  analitica: [
+    { label: 'ACTIVIDAD', title: 'Reservas y búsquedas', detail: 'Vincula las fuentes de producto para generar métricas reales.' },
+    { label: 'INGRESOS', title: 'Pagos y volumen', detail: 'El panel no estima ingresos ni presenta cifras ficticias como reales.' },
+  ],
+  integraciones: [
+    { label: 'TARIFAS Y AEROPUERTOS', title: 'Duffel', detail: 'Servidor: Duffel__AccessToken. Habilita sugerencias de aeropuertos y búsqueda de ofertas.' },
+    { label: 'POSICIONES DE VUELO', title: 'Feed de la aerolínea', detail: 'Servidor: LiveFlights__FeedUrl y, si se requiere, LiveFlights__AccessToken.' },
+    { label: 'CONFIGURACIÓN GLOBAL', title: 'Fondo de viaje', detail: 'Se almacena mediante SiteSettings__FilePath en el backend.' },
+  ],
+  seguridad: [
+    { label: 'AUTENTICACIÓN', title: 'Sesión administrativa', detail: 'Usa cookie segura HttpOnly y límite de intentos. Configura AdminAuth__Username y AdminAuth__Password solo en el servidor.' },
+    { label: 'SECRETOS', title: 'Variables privadas', detail: 'No guardes claves en el frontend, variables PUBLIC_ ni archivos versionados.' },
+  ],
+} as const;
+---
+<AdminFrame title={page.title} active={page.active}>
+  <header class="admin-page-heading"><div><p class="admin-eyebrow">{page.eyebrow}</p><h1>{page.title}</h1><p>{page.description}</p></div>{section === 'operaciones' && <span class="admin-heading-action"><i /> Fuente: feed real</span>}</header>
+
+  {section === 'operaciones' && (
+    <section class="admin-map-page">
+      <div class="admin-map-context"><span><i /> POSICIONES DE LA AEROLÍNEA</span><p>Sin fuente configurada, el mapa queda vacío: no se muestran rutas inventadas.</p></div>
+      <LiveFlightMap client:load />
+    </section>
+  )}
+
+  {section === 'apariencia' && (
+    <section class="admin-settings-page">
+      <div class="admin-settings-intro"><span>◐</span><div><strong>Video de fondo compartido</strong><p>Administra videos de viaje que se reproducen detrás de la interfaz para clientes y administradores.</p></div></div>
+      <TravelBackgroundSettings client:load />
+    </section>
+  )}
+
+  {section === 'reservas' && (
+    <section class="admin-empty-state"><span>▤</span><h2>Las reservas aparecerán aquí</h2><p>Conecta la API de reservas para mostrar registros, estados y datos de viajeros. No se cargaron reservas de ejemplo.</p><a href={`${base}integraciones/`}>Configurar una integración <b>↗</b></a></section>
+  )}
+
+  {section !== 'operaciones' && section !== 'apariencia' && section !== 'reservas' && (
+    <section class="admin-module-detail">
+      <div class="admin-module-status"><span>EN PREPARACIÓN</span><strong>{section === 'integraciones' ? 'Configuración solo en servidor' : 'Fuente de datos pendiente'}</strong><p>Esta vista es independiente y está lista para conectar datos reales sin mostrar cifras ficticias.</p></div>
+      <div class="admin-info-grid">
+        {info[section as keyof typeof info].map((item) => <article class="admin-info-card"><span>{item.label}</span><h3>{item.title}</h3><p>{item.detail}</p></article>)}
+      </div>
+      {section === 'vuelos' && <div class="admin-module-actions"><a href={`${base}operaciones/`}>Abrir mapa de vuelos <b>↗</b></a><a href="https://duffel.com/" target="_blank" rel="noopener noreferrer">Documentación de Duffel ↗</a></div>}
+      {section === 'integraciones' && <div class="admin-module-actions"><a href={`${base}operaciones/`}>Ver estado del feed ↗</a><a href={`${base}apariencia/`}>Configurar apariencia ↗</a></div>}
+    </section>
+  )}
+</AdminFrame>
+
+<style is:global>
+  .admin-map-page{display:grid;gap:10px}.admin-map-context{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #202b39;border-radius:10px;padding:10px 12px;background:#0d141e}.admin-map-context>span{display:flex;align-items:center;gap:7px;color:#8e9eb2;font-size:8px;font-weight:850;letter-spacing:.11em}.admin-map-context i,.admin-heading-action i{width:6px;height:6px;border-radius:50%;background:#ffb34e}.admin-map-context p{margin:0;color:#8492a5;font-size:8px}.admin-map-page .live-ops-map{min-height:calc(100vh - 205px);border-color:#202b39;border-radius:13px}.admin-map-page .ops-map-frame{min-height:calc(100vh - 325px)}.admin-map-page .ops-map-frame svg{min-height:calc(100vh - 325px)}
+  .admin-heading-action{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.admin-settings-page{display:grid;gap:12px}.admin-settings-intro{display:flex;align-items:center;gap:11px;border:1px solid #202b39;border-radius:11px;padding:12px;background:#0d141e}.admin-settings-intro>span{display:grid;width:34px;height:34px;place-items:center;border-radius:9px;background:#122432;color:#59cdd5}.admin-settings-intro strong{font-size:10px}.admin-settings-intro p{margin:4px 0 0;color:#8997a9;font-size:8px;line-height:1.5}.admin-settings-page .background-settings{border-color:#253141;border-radius:13px;background:#0d141e;color:#edf2fa;box-shadow:none}.admin-settings-page .settings-heading h2{color:#eef3fa}.admin-settings-page .settings-heading>p,.admin-settings-page .settings-copy,.admin-settings-page .settings-hint{color:#91a0b3}.admin-settings-page .settings-form input,.admin-settings-page .settings-form textarea,.admin-settings-page .admin-login input{border-color:#283142;background:#101722;color:#eef3fa}.admin-settings-page .settings-form button,.admin-settings-page .admin-login button{background:#087fae}
+  .admin-empty-state{display:grid;justify-items:center;max-width:600px;margin:7vh auto 0;border:1px solid #202b39;border-radius:15px;padding:27px;background:#0d141e;text-align:center}.admin-empty-state>span{display:grid;width:47px;height:47px;place-items:center;border:1px solid #2a4759;border-radius:13px;background:#112632;color:#5bd0d7;font-size:19px}.admin-empty-state h2{margin:14px 0 6px;font-size:16px}.admin-empty-state p{max-width:400px;margin:0;color:#8e9caf;font-size:10px;line-height:1.65}.admin-empty-state a,.admin-module-actions>a{margin-top:14px;border:1px solid #295467;border-radius:8px;padding:9px 12px;color:#6bd2d7;font-size:9px;font-weight:750}.admin-empty-state a b,.admin-module-actions b{padding-left:5px}
+  .admin-module-detail{display:grid;gap:12px}.admin-module-status{display:grid;gap:7px;border:1px solid #463b29;border-radius:11px;padding:14px;background:linear-gradient(120deg,#201b14,#171713)}.admin-module-status>span{color:#f1c47c;font-size:7px;font-weight:850;letter-spacing:.13em}.admin-module-status strong{font-size:12px}.admin-module-status p{margin:0;color:#b1a58f;font-size:9px;line-height:1.6}.admin-module-detail .admin-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-module-actions{display:flex;flex-wrap:wrap;gap:9px}.admin-module-actions>a{margin:0}.admin-info-card{min-height:103px}.admin-info-card p{font-size:9px}.admin-map-page .ops-map-heading{padding:14px 16px}.admin-map-page .ops-map-heading h3{font-size:16px}
+  @media(max-width:760px){.admin-map-context{align-items:flex-start;flex-direction:column}.admin-map-page .live-ops-map{min-height:calc(100vh - 190px)}.admin-map-page .ops-map-frame,.admin-map-page .ops-map-frame svg{min-height:calc(100vh - 325px)}}
+  @media(max-width:480px){.admin-module-detail .admin-info-grid{grid-template-columns:1fr}.admin-map-context p{line-height:1.5}.admin-empty-state{margin-top:4vh;padding:20px}}
+</style>

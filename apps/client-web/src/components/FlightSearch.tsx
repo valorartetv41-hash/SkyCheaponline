@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import AirportAutocomplete, { type Airport } from './AirportAutocomplete';
 
 type FlightOffer = {
   provider: string;
@@ -35,13 +36,29 @@ function formatDate(value: string): string {
 }
 
 export default function FlightSearch() {
-  const [origin, setOrigin] = useState('BCN');
-  const [destination, setDestination] = useState('MAD');
+  const [origin, setOrigin] = useState<Airport | null>({
+    iataCode: 'BCN', name: 'Barcelona-El Prat', city: 'Barcelona', countryCode: 'ES', latitude: 41.3, longitude: 2.08,
+  });
+  const [destination, setDestination] = useState<Airport | null>({
+    iataCode: 'MAD', name: 'Adolfo Suárez Madrid-Barajas', city: 'Madrid', countryCode: 'ES', latitude: 40.47, longitude: -3.56,
+  });
   const [departureDate, setDepartureDate] = useState(tomorrow);
   const [adults, setAdults] = useState(1);
   const [offers, setOffers] = useState<FlightOffer[]>([]);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('destination')?.trim().toUpperCase();
+    if (!code || !/^[A-Z]{3}$/.test(code)) return;
+    const airportsByCode: Record<string, Airport> = {
+      LIS: { iataCode: 'LIS', name: 'Humberto Delgado', city: 'Lisboa', countryCode: 'PT', latitude: 38.77, longitude: -9.13 },
+      JTR: { iataCode: 'JTR', name: 'Santorini International Airport', city: 'Santorini', countryCode: 'GR', latitude: 36.4, longitude: 25.48 },
+      RAK: { iataCode: 'RAK', name: 'Marrakesh Menara Airport', city: 'Marrakech', countryCode: 'MA', latitude: 31.61, longitude: -8.04 },
+      FCO: { iataCode: 'FCO', name: 'Leonardo da Vinci–Fiumicino', city: 'Roma', countryCode: 'IT', latitude: 41.8, longitude: 12.24 },
+    };
+    if (airportsByCode[code]) setDestination(airportsByCode[code]);
+  }, []);
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,13 +66,17 @@ export default function FlightSearch() {
       setMessage('Vista previa: la búsqueda en tiempo real estará disponible cuando se despliegue la API.');
       return;
     }
+    if (!origin || !destination) {
+      setMessage('Selecciona un aeropuerto de origen y otro de destino en las sugerencias.');
+      return;
+    }
     setLoading(true);
     setMessage('');
     setOffers([]);
 
     const query = new URLSearchParams({
-      origin,
-      destination,
+      origin: origin.iataCode,
+      destination: destination.iataCode,
       departureDate,
       adults: String(adults),
     });
@@ -78,32 +99,8 @@ export default function FlightSearch() {
   return (
     <div className="flight-search">
       <form onSubmit={search} className="search-form">
-        <label>
-          <span>Origen · código IATA</span>
-          <input
-            aria-label="Aeropuerto de origen"
-            autoComplete="off"
-            maxLength={3}
-            minLength={3}
-            onChange={(event) => setOrigin(event.target.value.toUpperCase())}
-            pattern="[A-Za-z]{3}"
-            required
-            value={origin}
-          />
-        </label>
-        <label>
-          <span>Destino · código IATA</span>
-          <input
-            aria-label="Aeropuerto de destino"
-            autoComplete="off"
-            maxLength={3}
-            minLength={3}
-            onChange={(event) => setDestination(event.target.value.toUpperCase())}
-            pattern="[A-Za-z]{3}"
-            required
-            value={destination}
-          />
-        </label>
+        <AirportAutocomplete label="Origen" value={origin?.iataCode ?? ''} onSelect={setOrigin} />
+        <AirportAutocomplete label="Destino" value={destination?.iataCode ?? ''} onSelect={setDestination} />
         <label>
           <span>Salida</span>
           <input
@@ -151,9 +148,9 @@ export default function FlightSearch() {
 
       <style>{`
         .flight-search { width: min(1120px, 100%); margin: 0 auto; padding: 22px; border: 1px solid #dbeafe; border-radius: 22px; background: #fff; color: #102a43; box-shadow: 0 24px 70px #031b3533; }
-        .search-form { display: grid; grid-template-columns: repeat(4, minmax(120px, 1fr)) auto; gap: 12px; align-items: end; }
-        label { display: grid; gap: 8px; }
-        label span { color: #52677e; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+        .search-form { display: grid; grid-template-columns: repeat(2, minmax(180px, 1.25fr)) minmax(150px, .9fr) minmax(110px, .6fr) auto; gap: 12px; align-items: end; }
+        .search-form>label:not(.airport-field) { display: grid; gap: 8px; }
+        .search-form>label:not(.airport-field)>span { color: #52677e; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
         input, select { width: 100%; min-height: 48px; border: 1px solid #cbd8e5; border-radius: 11px; padding: 0 12px; color: #102a43; background: #fff; font: inherit; font-weight: 650; }
         button { min-height: 48px; border: 0; border-radius: 11px; padding: 0 20px; background: #087fbd; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
         button:disabled { opacity: .65; cursor: wait; }

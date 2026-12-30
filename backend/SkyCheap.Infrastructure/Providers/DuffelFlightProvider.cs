@@ -42,6 +42,57 @@ public sealed class DuffelFlightProvider(
 
     public string Name => "Duffel";
 
+    public async Task<IReadOnlyList<AirportSuggestion>> SearchAirportsAsync(
+        string query,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(_options.AccessToken))
+            throw new DuffelNotConfiguredException();
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            $"places/suggestions?query={Uri.EscapeDataString(query.Trim())}");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.AccessToken);
+
+        using var response = await _httpClient.SendAsync(request, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            var requestId = response.Headers.TryGetValues("Duffel-Request-Id", out var values)
+                ? values.FirstOrDefault()
+                : null;
+            _logger.LogWarning("Duffel airport lookup failed with HTTP {StatusCode}; request {RequestId}",
+                (int)response.StatusCode, requestId);
+            throw new DuffelApiException(response.StatusCode, requestId);
+        }
+
+        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        if (!document.RootElement.TryGetProperty("data", out var places) || places.ValueKind != JsonValueKind.Array)
+            throw new JsonException("Duffel place suggestions are missing the data array.");
+
+        return places.EnumerateArray()
+            .Where(place =>
+                place.TryGetProperty("type", out var type)
+                && string.Equals(type.GetString(), "airport", StringComparison.OrdinalIgnoreCase)
+                && place.TryGetProperty("iata_code", out var code)
+                && code.ValueKind == JsonValueKind.String
+                && code.GetString() is { Length: 3 })
+            .Select(place => new AirportSuggestion(
+                place.GetProperty("iata_code").GetString()!,
+                place.TryGetProperty("name", out var name) ? name.GetString() ?? "" : "",
+                place.TryGetProperty("city_name", out var city) ? city.GetString() : null,
+                place.TryGetProperty("iata_country_code", out var country) ? country.GetString() : null,
+                place.TryGetProperty("latitude", out var latitude) && latitude.TryGetDouble(out var latitudeValue)
+                    ? latitudeValue
+                    : null,
+                place.TryGetProperty("longitude", out var longitude) && longitude.TryGetDouble(out var longitudeValue)
+                    ? longitudeValue
+                    : null))
+            .DistinctBy(airport => airport.IataCode, StringComparer.OrdinalIgnoreCase)
+            .Take(12)
+            .ToArray();
+    }
+
     public async Task<IReadOnlyList<FlightOfferDto>> SearchAsync(
         FlightSearchQuery query,
         CancellationToken cancellationToken)
