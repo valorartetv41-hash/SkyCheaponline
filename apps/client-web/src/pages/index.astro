@@ -2,192 +2,206 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FlightSearch from '../components/FlightSearch';
 import HeroBackground from '../components/HeroBackground';
+import BrandLogo from '../components/BrandLogo.astro';
+
+const destinations = [
+  { name: 'Lisboa', country: 'Portugal', category: 'Ciudad', image: 'photo-1555881400-74d7acaacd8b', price: 'desde 79 €', tag: 'Escapada urbana' },
+  { name: 'Santorini', country: 'Grecia', category: 'Playa', image: 'photo-1533105079780-92b9be482077', price: 'desde 129 €', tag: 'Mar y descanso' },
+  { name: 'Marrakech', country: 'Marruecos', category: 'Aventura', image: 'photo-1539020140153-e479b8c22e70', price: 'desde 99 €', tag: 'Cultura y sabor' },
+  { name: 'Roma', country: 'Italia', category: 'Ciudad', image: 'photo-1552832230-c0197dd311b5', price: 'desde 89 €', tag: 'Historia viva' },
+];
+
 const videoTopics = [
   { source: 'Pexels', title: 'Terminales y salas de espera', query: 'airport terminal passengers' },
-  { source: 'Pexels', title: 'Pasajeros en la puerta de embarque', query: 'passengers boarding airport' },
-  { source: 'Pexels', title: 'Despegues y aterrizajes', query: 'airplane takeoff landing airport' },
-  { source: 'Pexels', title: 'Vistas desde la ventanilla', query: 'airplane window clouds' },
+  { source: 'Pexels', title: 'Pasajeros en embarque', query: 'passengers boarding airport' },
   { source: 'Pexels', title: 'Aviones en la pista', query: 'aircraft runway airport' },
-  { source: 'Pexels', title: 'Maletas y equipaje', query: 'airport luggage baggage' },
+  { source: 'Pexels', title: 'Vistas desde la ventanilla', query: 'airplane window clouds' },
+  { source: 'Pexels', title: 'Equipaje y maletas', query: 'airport luggage baggage' },
   { source: 'Pexels', title: 'Viajeros en tránsito', query: 'travelers airport walking' },
-  { source: 'Pexels', title: 'Tripulación y servicio a bordo', query: 'flight attendant airplane cabin' },
+  { source: 'Pexels', title: 'Tripulación a bordo', query: 'flight attendant airplane cabin' },
   { source: 'Pexels', title: 'Vuelos sobre las nubes', query: 'airplane flying clouds' },
+  { source: 'Pexels', title: 'Despegues y aterrizajes', query: 'airplane takeoff landing airport' },
   { source: 'Mixkit', title: 'Terminales y salas de espera', query: 'airport terminal passengers' },
-  { source: 'Mixkit', title: 'Pasajeros en la puerta de embarque', query: 'passengers boarding airport' },
-  { source: 'Mixkit', title: 'Despegues y aterrizajes', query: 'airplane takeoff landing airport' },
-  { source: 'Mixkit', title: 'Vistas desde la ventanilla', query: 'airplane window clouds' },
+  { source: 'Mixkit', title: 'Pasajeros en embarque', query: 'passengers boarding airport' },
   { source: 'Mixkit', title: 'Aviones en la pista', query: 'aircraft runway airport' },
-  { source: 'Mixkit', title: 'Maletas y equipaje', query: 'airport luggage baggage' },
+  { source: 'Mixkit', title: 'Vistas desde la ventanilla', query: 'airplane window clouds' },
+  { source: 'Mixkit', title: 'Equipaje y maletas', query: 'airport luggage baggage' },
   { source: 'Mixkit', title: 'Viajeros en tránsito', query: 'travelers airport walking' },
-  { source: 'Mixkit', title: 'Tripulación y servicio a bordo', query: 'flight attendant airplane cabin' },
+  { source: 'Mixkit', title: 'Tripulación a bordo', query: 'flight attendant airplane cabin' },
   { source: 'Mixkit', title: 'Vuelos sobre las nubes', query: 'airplane flying clouds' },
+  { source: 'Mixkit', title: 'Despegues y aterrizajes', query: 'airplane takeoff landing airport' },
 ];
 ---
-<BaseLayout title="SkyCheap | Encuentra tu próximo vuelo">
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand" href={import.meta.env.BASE_URL} aria-label="SkyCheap, inicio">✈ SKYCHEAP</a>
-      <nav aria-label="Navegación principal">
-        <a href="#buscar">Vuelos</a>
-        <a href="#destinos">Inspiración</a>
-        <a href="#videos">Videos</a>
-        <a href="#como-funciona">Cómo funciona</a>
+<BaseLayout title="SkyCheap | Tu espacio de viaje">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href={import.meta.env.BASE_URL} aria-label="SkyCheap, inicio"><BrandLogo /></a>
+      <div class="sidebar-label">TU ESPACIO</div>
+      <nav class="side-nav" aria-label="Navegación de viajes">
+        <a class="nav-link active" href="#inicio"><span>⌂</span> Resumen</a>
+        <a class="nav-link" href="#buscar"><span>⌕</span> Buscar vuelos</a>
+        <a class="nav-link" href="#viajes"><span>▣</span> Mis viajes <small>2</small></a>
+        <a class="nav-link" href="#mapa"><span>◎</span> Mapa</a>
       </nav>
-      <a class="account" href="#buscar">Mi viaje <span aria-hidden="true">↗</span></a>
-    </header>
-
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">EL MUNDO TE ESTÁ ESPERANDO</p>
-        <h1>Tu próxima historia empieza en el aeropuerto.</h1>
-        <p class="intro">Compara vuelos disponibles y encuentra la ruta que convierte tus planes en un viaje real.</p>
-        <a class="hero-link" href="#buscar">Encuentra tu vuelo <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="hero-image" role="img" aria-label="Avión sobre las nubes al atardecer"></div>
-      <HeroBackground client:load />
-      <div class="hero-note"><span>01 / 03</span><span>El viaje empieza aquí</span></div>
-    </section>
-
-    <section id="buscar" class="search-section">
-      <div class="section-heading">
-        <p class="eyebrow">BÚSQUEDA EN TIEMPO REAL</p>
-        <h2>Elige ruta. Nosotros buscamos.</h2>
-        <p>Precios y disponibilidad consultados con Duffel. Necesitas una clave de proveedor configurada en la API.</p>
-        {import.meta.env.PUBLIC_PREVIEW_ONLY === 'true' && <p class="preview-notice">Vista previa estática: la búsqueda real requiere desplegar la API.</p>}
-      </div>
-      <FlightSearch client:load />
-    </section>
-
-    <section id="destinos" class="destinations">
-      <div class="section-heading">
-        <p class="eyebrow">INSPIRACIÓN PARA TU PRÓXIMA ESCAPADA</p>
-        <h2>De la puerta de embarque a cualquier lugar.</h2>
-      </div>
-      <div class="photo-grid">
-        <article class="destination destination-wide">
-          <img
-            src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85"
-            alt="Vista de un avión desde la ventanilla"
-            loading="lazy"
-          />
-          <div><span>EL PLACER DE SALIR</span><h3>Hay un mundo más allá de la puerta.</h3></div>
-        </article>
-        <article class="destination">
-          <img
-            src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=900&q=85"
-            alt="Mapa y artículos para planear un viaje"
-            loading="lazy"
-          />
-          <div><span>PREPARA LAS MALETAS</span><h3>Tu siguiente destino te espera.</h3></div>
-        </article>
-        <article class="destination">
-          <img
-            src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=85"
-            alt="Paisaje montañoso para una escapada"
-            loading="lazy"
-          />
-          <div><span>CAMBIA DE AIRE</span><h3>Haz espacio para descubrir.</h3></div>
-        </article>
-      </div>
-    </section>
-
-    <section id="videos" class="videos">
-      <div class="video-heading">
-        <div>
-          <p class="eyebrow">INSPIRACIÓN EN MOVIMIENTO</p>
-          <h2>El viaje también se imagina.</h2>
+      <div class="sidebar-label category-label">DESCUBRE</div>
+      <nav class="side-nav" aria-label="Categorías de destinos">
+        <a class="nav-link" href="#destinos"><span>⌖</span> Destinos</a>
+        <a class="nav-link" href="#destinos" data-filter-link="Playa"><span>☼</span> Playas</a>
+        <a class="nav-link" href="#destinos" data-filter-link="Ciudad"><span>▦</span> Ciudades</a>
+        <a class="nav-link" href="#destinos" data-filter-link="Aventura"><span>△</span> Aventura</a>
+        <a class="nav-link" href="#videos"><span>▷</span> Videos</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="member-card">
+          <span class="member-star">✦</span>
+          <div><strong>SkyMiles</strong><small>Explora recompensas</small></div>
+          <span class="arrow">↗</span>
         </div>
-        <p>18 búsquedas seleccionadas de videos de aeropuertos, vuelos y viajeros en Pexels y Mixkit. Abre una colección para ver y elegir clips con su licencia original.</p>
+        <a class="profile" href="#perfil">
+          <span class="avatar">V</span>
+          <span><strong>Mi perfil</strong><small>Viajero explorador</small></span>
+          <span class="profile-more">···</span>
+        </a>
       </div>
-      <div class="video-grid">
-        {videoTopics.map((video, index) => {
-          const query = encodeURIComponent(video.query);
-          const href = video.source === 'Pexels'
-            ? `https://www.pexels.com/search/videos/${query}/`
-            : `https://mixkit.co/free-stock-video/?q=${query}`;
-          return (
-            <a class="video-card" href={href} target="_blank" rel="noopener noreferrer">
-              <span class="video-number">{String(index + 1).padStart(2, '0')}</span>
-              <span class="video-title">{video.title}</span>
-              <span class="video-source">Ver en {video.source} <span aria-hidden="true">↗</span></span>
-            </a>
-          );
-        })}
+    </aside>
+
+    <main class="main-panel" id="inicio">
+      <header class="topbar">
+        <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="sidebar">☰</button>
+        <div class="breadcrumb"><span>Tu espacio</span><span class="slash">/</span><strong>Resumen</strong></div>
+        <div class="top-actions">
+          <span class="preview-badge"><i></i> Vista previa</span>
+          <button class="icon-button" type="button" aria-label="Notificaciones">♧<b></b></button>
+          <a class="top-avatar" href="#perfil" aria-label="Abrir mi perfil">V</a>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="welcome" aria-labelledby="welcome-title">
+          <div class="welcome-copy">
+            <p class="eyebrow">MARTES, 30 DE DICIEMBRE <span class="sun">✳</span></p>
+            <h1 id="welcome-title">El mundo te espera,<br /><em>Viajero.</em></h1>
+            <p class="welcome-text">Tu próxima aventura está más cerca de lo que piensas. ¿A dónde te lleva la curiosidad?</p>
+            <a class="welcome-link" href="#buscar">Planear un viaje <span>↗</span></a>
+          </div>
+          <div class="welcome-art" aria-hidden="true">
+            <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+            <div class="art-sun"></div><div class="art-plane">✈</div>
+            <span class="art-coordinate">41°23′N&nbsp; 2°10′E</span>
+            <span class="art-caption">everywhere<br />is closer</span>
+          </div>
+        </section>
+
+        <section class="stats-row" aria-label="Resumen de viajes">
+          <article class="stat-card"><span class="stat-icon mint">✈</span><span class="stat-label">VIAJES ESTE AÑO</span><strong>03</strong><span class="stat-foot"><i class="dot-green"></i> Momentos por recordar</span></article>
+          <article class="stat-card"><span class="stat-icon lilac">◎</span><span class="stat-label">PAÍSES VISITADOS</span><strong>08</strong><span class="stat-foot"><i class="dot-lilac"></i> 3 nuevos este año</span></article>
+          <article class="stat-card"><span class="stat-icon peach">✦</span><span class="stat-label">PUNTOS SKYMILES</span><strong>2,450</strong><span class="stat-foot"><i class="dot-peach"></i> Saldo de demostración</span></article>
+          <article class="stat-card next-trip"><span class="stat-label">SIGUIENTE AVENTURA</span><strong>Barcelona <span>→</span> Lisboa</strong><span class="stat-foot">12 JUN <i class="tiny-plane">✈</i> 16 JUN · 4 noches</span><span class="trip-status">PLAN DE EJEMPLO</span></article>
+        </section>
+
+        <section class="search-panel" id="buscar">
+          <div class="panel-title-row"><div><span class="section-kicker">ENCUENTRA TU RUTA</span><h2>¿A dónde volamos?</h2></div><span class="provider-note">Consulta precios con Duffel</span></div>
+          {import.meta.env.PUBLIC_PREVIEW_ONLY === 'true' && <p class="static-notice">Modo vista previa: el buscador necesita una API de vuelos desplegada para devolver ofertas reales.</p>}
+          <FlightSearch client:load />
+        </section>
+
+        <section class="destinations-section" id="destinos">
+          <div class="section-heading">
+            <div><span class="section-kicker">SELECCIONADOS PARA TI</span><h2>Destinos que inspiran</h2></div>
+            <a href="#destinos" class="view-all">Explorar todos <span>↗</span></a>
+          </div>
+          <div class="category-pills" aria-label="Filtrar destinos">
+            <button class="category-pill selected" type="button" data-category-filter="Todos">Todo</button>
+            <button class="category-pill" type="button" data-category-filter="Playa">Playas</button>
+            <button class="category-pill" type="button" data-category-filter="Ciudad">Ciudades</button>
+            <button class="category-pill" type="button" data-category-filter="Aventura">Aventura</button>
+          </div>
+          <div class="destination-grid">
+            {destinations.map((destination) => (
+              <article class="destination-card" data-category={destination.category}>
+                <div class="destination-image">
+                  <img src={`https://images.unsplash.com/${destination.image}?auto=format&fit=crop&w=850&q=82`} alt={`${destination.name}, ${destination.country}`} loading="lazy" />
+                  <span class="destination-tag">{destination.tag}</span>
+                  <button class="save-button" type="button" aria-label={`Guardar ${destination.name}`}>♡</button>
+                </div>
+                <div class="destination-info"><div><h3>{destination.name}</h3><span>{destination.country} · {destination.category}</span></div><strong>{destination.price}</strong></div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section class="map-section" id="mapa">
+          <div class="section-heading"><div><span class="section-kicker">INSPIRACIÓN GEOGRÁFICA</span><h2>Tu mundo, por descubrir</h2></div><span class="map-label">MAPA DE DESTINOS</span></div>
+          <div class="map-card">
+            <iframe title="Mapa de destinos para viajar" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-15.0%2C34.0%2C35.0%2C60.0&layer=mapnik" referrerpolicy="no-referrer"></iframe>
+            <div class="map-overlay"><span class="map-pin">✈</span><div><strong>Europa te espera</strong><span>Descubre nuevas rutas</span></div><a href="https://www.openstreetmap.org/#map=4/47.00/10.00" target="_blank" rel="noreferrer">Abrir mapa ↗</a></div>
+          </div>
+        </section>
+
+        <section class="video-section" id="videos">
+          <div class="section-heading"><div><span class="section-kicker">INSPIRACIÓN EN MOVIMIENTO</span><h2>El viaje empieza en tu imaginación</h2></div><span class="map-label">18 COLECCIONES</span></div>
+          <div class="video-grid">
+            {videoTopics.map((video, index) => {
+              const query = encodeURIComponent(video.query);
+              const href = video.source === 'Pexels' ? `https://www.pexels.com/search/videos/${query}/` : `https://mixkit.co/free-stock-video/?q=${query}`;
+              return <a class="video-card" href={href} target="_blank" rel="noopener noreferrer"><span class="video-index">{String(index + 1).padStart(2, '0')}</span><span class="video-title">{video.title}</span><span class="video-source">{video.source} <span>↗</span></span></a>;
+            })}
+          </div>
+        </section>
+
+        <section class="trips-panel" id="viajes">
+          <div class="section-heading"><div><span class="section-kicker">TU AGENDA</span><h2>Mis viajes</h2></div><span class="sample-label">EJEMPLOS DE INTERFAZ</span></div>
+          <div class="trip-row"><span class="trip-date"><strong>12</strong><small>JUN</small></span><span class="trip-icon">✈</span><div class="trip-route"><strong>Barcelona <i>→</i> Lisboa</strong><span>4 noches · Escapada urbana</span></div><span class="trip-pill planning">En planificación</span><a href="#buscar" class="row-action">Ver ruta ↗</a></div>
+          <div class="trip-row"><span class="trip-date"><strong>08</strong><small>AGO</small></span><span class="trip-icon purple">✈</span><div class="trip-route"><strong>Madrid <i>→</i> Atenas</strong><span>7 noches · Mar y cultura</span></div><span class="trip-pill idea">Idea guardada</span><a href="#buscar" class="row-action">Ver ruta ↗</a></div>
+        </section>
+        <footer><a class="brand footer-brand" href={import.meta.env.BASE_URL}><BrandLogo /></a><span>© {new Date().getFullYear()} SkyCheap · Precios y métricas de ejemplo se identifican como tales.</span></footer>
       </div>
-    </section>
-
-    <section id="como-funciona" class="closing">
-      <p class="eyebrow">SKYCHEAP</p>
-      <h2>Menos tiempo buscando.<br />Más tiempo viajando.</h2>
-      <a href="#buscar">Buscar un vuelo <span aria-hidden="true">→</span></a>
-    </section>
-
-    <footer>
-      <a class="brand" href="/">✈ SKYCHEAP</a>
-      <span>© {new Date().getFullYear()} SkyCheap · Los vuelos se consultan con el proveedor conectado.</span>
-    </footer>
-  </main>
+    </main>
+  </div>
 </BaseLayout>
+
+<script>
+  const menuButton = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const sidebar = document.querySelector<HTMLElement>('#sidebar');
+  menuButton?.addEventListener('click', () => {
+    const expanded = menuButton.getAttribute('aria-expanded') === 'true';
+    menuButton.setAttribute('aria-expanded', String(!expanded));
+    sidebar?.classList.toggle('sidebar-open', !expanded);
+  });
+
+  const categoryButtons = document.querySelectorAll<HTMLButtonElement>('[data-category-filter]');
+  const destinationCards = document.querySelectorAll<HTMLElement>('.destination-card');
+  const filterDestinations = (category: string) => {
+    categoryButtons.forEach((button) => button.classList.toggle('selected', button.dataset.categoryFilter === category));
+    destinationCards.forEach((card) => {
+      card.hidden = category !== 'Todos' && card.dataset.category !== category;
+    });
+  };
+  categoryButtons.forEach((button) => button.addEventListener('click', () => filterDestinations(button.dataset.categoryFilter ?? 'Todos')));
+  document.querySelectorAll<HTMLAnchorElement>('[data-filter-link]').forEach((link) => {
+    link.addEventListener('click', () => filterDestinations(link.dataset.filterLink ?? 'Todos'));
+  });
+  document.querySelectorAll<HTMLButtonElement>('.save-button').forEach((button) => {
+    button.addEventListener('click', () => {
+      const saved = button.classList.toggle('saved');
+      button.textContent = saved ? '♥' : '♡';
+    });
+  });
+</script>
+
 <style>
-  :global(*) { box-sizing: border-box; }
-  :global(html) { scroll-behavior: smooth; }
-  :global(body) { margin: 0; color: #f5f7f8; background: #10191a; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
-  :global(a) { color: inherit; }
-  .shell { overflow: hidden; background: #10191a; }
-  .topbar { position: absolute; z-index: 2; top: 0; display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 26px clamp(22px, 6vw, 90px); }
-  .brand { text-decoration: none; font-size: 15px; font-weight: 900; letter-spacing: .16em; }
-  nav { display: flex; gap: 30px; }
-  nav a,.account { text-decoration: none; font-size: 13px; font-weight: 650; }
-  nav a { color: #e5ece9; }
-  .account { border: 1px solid #ffffff75; border-radius: 999px; padding: 10px 16px; }
-  .account span { margin-left: 14px; color: #a6dcce; }
-  .hero { position: relative; display: flex; min-height: 690px; align-items: center; padding: 130px clamp(22px, 10vw, 150px) 90px; isolation: isolate; }
-  .hero::before { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#10191a 0%,#10191ae8 30%,#10191a4d 75%,#10191a33),linear-gradient(0deg,#10191a 0%,transparent 30%); content: ''; }
-  .hero-image { position: absolute; z-index: -2; inset: 0 0 0 28%; background: url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2200&q=90') center 48%/cover; }
-  :global(.background-video) { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .hero-copy { max-width: 740px; }
-  .eyebrow { color: #a6dcce; font-size: 10px; font-weight: 850; letter-spacing: .19em; }
-  h1 { max-width: 720px; margin: 22px 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(52px, 7.4vw, 100px); font-weight: 400; letter-spacing: -.055em; line-height: .98; }
-  .intro { max-width: 510px; color: #d3ddda; font-size: 17px; line-height: 1.7; }
-  .hero-link { display: inline-flex; gap: 22px; align-items: center; margin-top: 22px; border-bottom: 1px solid #a6dcce; padding: 0 0 9px; color: #f6f7f5; font-size: 13px; font-weight: 750; text-decoration: none; }
-  .hero-link span { color: #a6dcce; font-size: 18px; }
-  .hero-note { position: absolute; right: clamp(22px, 6vw, 90px); bottom: 45px; display: flex; gap: 20px; color: #e0e8e5; font-size: 11px; }
-  .hero-note span:first-child { color: #a6dcce; }
-  .search-section { position: relative; z-index: 1; padding: 60px clamp(20px, 6vw, 90px) 100px; color: #112a2d; background: #f2f5f2; }
-  .section-heading { max-width: 750px; margin: 0 auto 28px; text-align: center; }
-  .section-heading .eyebrow { color: #27776b; }
-  h2 { margin: 10px 0 12px; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(33px, 4.5vw, 58px); font-weight: 400; letter-spacing: -.04em; line-height: 1.07; }
-  .section-heading > p:last-child { color: #647673; font-size: 14px; line-height: 1.6; }
-  .section-heading .preview-notice { color: #9a3412; font-weight: 700; }
-  .destinations { padding: 100px clamp(20px, 8vw, 120px); background: #172324; }
-  .destinations .section-heading { margin-bottom: 40px; color: #f5f7f8; }
-  .photo-grid { display: grid; max-width: 1200px; margin: 0 auto; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; }
-  .destination { position: relative; min-height: 360px; overflow: hidden; background: #344341; }
-  .destination-wide { grid-row: span 2; min-height: 734px; }
-  .destination img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
-  .destination:hover img { transform: scale(1.04); }
-  .destination::after { position: absolute; inset: 35% 0 0; background: linear-gradient(transparent,#10191ad9); content: ''; }
-  .destination div { position: absolute; z-index: 1; right: 24px; bottom: 25px; left: 24px; }
-  .destination span { color: #a6dcce; font-size: 9px; font-weight: 850; letter-spacing: .16em; }
-  .destination h3 { margin: 10px 0 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(20px, 2.2vw, 30px); font-weight: 400; }
-  .videos { padding: 95px clamp(20px, 8vw, 120px); background: #f2f5f2; color: #112a2d; }
-  .video-heading { display: flex; max-width: 1200px; justify-content: space-between; align-items: end; gap: 35px; margin: 0 auto 34px; }
-  .video-heading .eyebrow { color: #27776b; }
-  .video-heading h2 { max-width: 570px; }
-  .video-heading > p { max-width: 400px; margin: 0 0 14px; color: #647673; font-size: 13px; line-height: 1.7; }
-  .video-grid { display: grid; max-width: 1200px; margin: 0 auto; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .video-card { display: flex; min-height: 116px; flex-direction: column; justify-content: space-between; padding: 17px; border: 1px solid #d7e2dc; background: #fff; color: #112a2d; text-decoration: none; transition: border-color .2s, transform .2s; }
-  .video-card:hover { transform: translateY(-2px); border-color: #27776b; }
-  .video-number { color: #27776b; font-size: 10px; font-weight: 850; letter-spacing: .14em; }
-  .video-title { margin: 14px 0; font-family: Georgia, 'Times New Roman', serif; font-size: 19px; }
-  .video-source { color: #647673; font-size: 11px; font-weight: 750; }
-  .video-source span { color: #27776b; }
-  .closing { padding: 105px 20px 115px; background: #d5e6dd; color: #112a2d; text-align: center; }
-  .closing .eyebrow { color: #27776b; }
-  .closing h2 { margin: 20px 0 27px; }
-  .closing a { display: inline-flex; gap: 25px; align-items: center; border-bottom: 1px solid #27776b; padding-bottom: 8px; color: #112a2d; font-size: 13px; font-weight: 800; text-decoration: none; }
-  footer { display: flex; justify-content: space-between; gap: 22px; align-items: center; padding: 28px clamp(20px, 6vw, 90px); color: #9caeaa; font-size: 11px; }
-  footer .brand { color: #e6eeeb; }
-  @media (max-width: 760px) { .topbar { padding: 20px; } nav { display: none; } .hero { min-height: 670px; padding: 120px 25px 90px; } .hero-image { inset: 0; } .hero::before { background: linear-gradient(90deg,#10191ae8,#10191a85),linear-gradient(0deg,#10191a 0%,transparent 60%); } .hero-note { right: 24px; } .search-section { padding: 55px 14px 70px; } .destinations { padding: 70px 20px; } .photo-grid { grid-template-columns: 1fr 1fr; } .destination { min-height: 290px; } .destination-wide { grid-column: 1 / -1; grid-row: auto; min-height: 430px; } .videos { padding: 70px 20px; } .video-heading { align-items: flex-start; flex-direction: column; gap: 0; } .video-grid { grid-template-columns: repeat(2, 1fr); } footer { align-items: flex-start; flex-direction: column; } }
-  @media (max-width: 440px) { .video-grid { grid-template-columns: 1fr; } }
+  :global(*){box-sizing:border-box}:global(html){scroll-behavior:smooth}:global(body){margin:0;background:#f5f6f8;color:#20232b;font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}:global(a){color:inherit}
+  .app-shell{min-height:100vh}.sidebar{position:fixed;z-index:5;inset:0 auto 0 0;display:flex;width:244px;flex-direction:column;padding:20px 17px 18px;background:#071b43;border-right:1px solid #102c61;color:#eef4ff}.brand{display:flex;min-height:86px;align-items:center;justify-content:center;margin:0 0 24px;color:#fff;text-decoration:none}.sidebar-label{padding:0 12px;color:#9db2d3;font-size:9px;font-weight:850;letter-spacing:.15em}.side-nav{display:grid;gap:5px;margin-top:12px}.nav-link{display:flex;align-items:center;gap:12px;min-height:41px;padding:0 12px;border-radius:9px;color:#d4e0f4;font-size:12px;font-weight:650;text-decoration:none;transition:background .16s,color .16s}.nav-link>span{width:18px;color:#a9c3e5;font-size:17px;text-align:center}.nav-link:hover{background:#102b5d;color:#fff}.nav-link.active{background:#0866f5;color:#fff}.nav-link.active>span{color:#fff}.nav-link small{margin-left:auto;border-radius:20px;padding:3px 7px;background:#ffffff22;color:#fff;font-size:9px}.category-label{margin-top:32px}.sidebar-bottom{display:grid;gap:18px;margin-top:auto}.member-card{display:flex;align-items:center;gap:10px;padding:12px 10px;border:1px solid #29416a;border-radius:12px;background:#102753}.member-star{display:grid;width:30px;height:30px;place-items:center;border-radius:9px;background:#243b68;color:#ff9a3d}.member-card div,.profile>span:nth-child(2){display:grid;gap:3px}.member-card strong,.profile strong{font-size:10px}.member-card small,.profile small{color:#a9bbd6;font-size:9px}.member-card .arrow{margin-left:auto;color:#b2c2d8}.profile{display:flex;align-items:center;gap:10px;padding:8px 5px;color:#fff;text-decoration:none}.avatar,.top-avatar{display:grid;width:32px;height:32px;place-items:center;border-radius:50%;background:#ffead8;color:#b95e15;font-size:12px;font-weight:800}.profile-more{margin-left:auto;color:#c3d0e2;font-weight:900}.main-panel{min-height:100vh;margin-left:244px}.topbar{position:sticky;z-index:4;top:0;display:flex;height:68px;align-items:center;justify-content:space-between;padding:0 42px;border-bottom:1px solid #eaedf0;background:#ffffffee;backdrop-filter:blur(14px)}.breadcrumb{display:flex;align-items:center;gap:10px;color:#959ba4;font-size:11px}.breadcrumb .slash{color:#ccd0d4}.breadcrumb strong{color:#3e444d;font-weight:700}.top-actions{display:flex;align-items:center;gap:18px}.preview-badge{display:flex;align-items:center;gap:7px;border:1px solid #dce8ff;border-radius:20px;padding:6px 10px;background:#f3f7ff;color:#3566a5;font-size:9px;font-weight:700}.preview-badge i,.dot-green{width:6px;height:6px;border-radius:50%;background:#0866f5}.icon-button{position:relative;border:0;background:none;color:#737982;font-size:18px}.icon-button b{position:absolute;top:4px;right:3px;width:5px;height:5px;border:1px solid #fff;border-radius:50%;background:#f47b16}.top-avatar{width:30px;height:30px;text-decoration:none}.menu-toggle{display:none}
+  .content{max-width:1420px;margin:0 auto;padding:30px 42px 26px}.welcome{position:relative;display:flex;min-height:246px;overflow:hidden;align-items:center;justify-content:space-between;padding:30px 42px;border:1px solid #d3e0ef;border-radius:16px;background:linear-gradient(90deg,#061b45f2,#0b3267c7 57%,#0b32673a),url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85') center 48%/cover;color:#fff}.welcome-copy{position:relative;z-index:1;max-width:500px}.eyebrow,.section-kicker{color:#6384ad;font-size:9px;font-weight:850;letter-spacing:.16em}.welcome .eyebrow{color:#b6c9e3}.sun{padding-left:5px;color:#f47b16}h1{margin:13px 0 10px;font-size:36px;letter-spacing:-.06em;line-height:1.07}h1 em{color:#ff8a2a;font-family:Georgia,serif;font-weight:500}.welcome-text{max-width:400px;margin:0;color:#d7e2f2;font-size:12px;line-height:1.65}.welcome-link{display:inline-flex;gap:16px;align-items:center;margin-top:19px;border-bottom:1px solid #ff8a2a;padding-bottom:6px;color:#fff;font-size:10px;font-weight:800;text-decoration:none}.welcome-art{position:absolute;top:-100px;right:40px;width:400px;height:400px;border:1px solid #ffffff35;border-radius:50%;background:radial-gradient(circle at 52% 52%,#2a68a366 0 35%,transparent 35.3%)}.art-orbit{position:absolute;inset:35px;border:1px solid #ffffff36;border-radius:50%}.orbit-two{inset:74px;border-style:dashed}.art-sun{position:absolute;top:91px;right:76px;width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#ffb05c,#f47b16);box-shadow:0 0 65px #f47b1666}.art-plane{position:absolute;top:181px;left:135px;color:#87c4ff;font-size:54px;transform:rotate(-20deg)}.art-coordinate{position:absolute;top:115px;left:45px;color:#d4e2f1;font-size:8px;letter-spacing:.12em}.art-caption{position:absolute;right:62px;bottom:72px;color:#f0bb88;font-family:Georgia,serif;font-size:17px;font-style:italic;line-height:1.1}.stats-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:15px}.stat-card{position:relative;display:flex;min-height:121px;flex-direction:column;align-items:flex-start;padding:15px 16px;border:1px solid #eceef0;border-radius:12px;background:#fff}.stat-icon{position:absolute;top:13px;right:13px;display:grid;width:27px;height:27px;place-items:center;border-radius:8px;font-size:13px}.mint{background:#eaf2ff;color:#0866f5}.lilac{background:#f1edfc;color:#8566cc}.peach{background:#fff1e9;color:#f47b16}.stat-label{color:#969ca4;font-size:8px;font-weight:850;letter-spacing:.11em}.stat-card>strong{margin-top:10px;color:#252a31;font-size:24px;letter-spacing:-.05em}.stat-foot{display:flex;align-items:center;gap:7px;margin-top:7px;color:#858b94;font-size:9px}.dot-lilac,.dot-peach{width:6px;height:6px;border-radius:50%;background:#9f85dc}.dot-peach{background:#f47b16}.next-trip>strong{margin-top:14px;font-size:15px;letter-spacing:-.02em}.next-trip>strong span{padding:0 4px;color:#0866f5}.tiny-plane{color:#0866f5;font-style:normal}.trip-status{position:absolute;right:11px;bottom:10px;color:#b4b8be;font-size:7px;font-weight:800;letter-spacing:.08em}
+  .search-panel,.destinations-section,.map-section,.video-section,.trips-panel{margin-top:31px}.panel-title-row,.section-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:15px}.panel-title-row h2,.section-heading h2{margin:5px 0 0;font-size:22px;letter-spacing:-.045em}.provider-note,.map-label,.sample-label{color:#9a9fa7;font-size:8px;font-weight:750;letter-spacing:.09em}.static-notice{margin:0 0 10px;border-left:3px solid #efc477;padding:8px 11px;background:#fff9ee;color:#8f6b2d;font-size:10px}
+  .search-panel :global(.flight-search){width:100%;padding:16px;border:1px solid #e9ecef;border-radius:13px;background:#fff;box-shadow:none}.search-panel :global(.search-form){grid-template-columns:repeat(4,minmax(100px,1fr)) auto;gap:8px}.search-panel :global(label span){font-size:8px}.search-panel :global(input),.search-panel :global(select){min-height:41px;border-color:#e5e9ec;border-radius:8px;font-size:11px}.search-panel :global(button){min-height:41px;border-radius:8px;background:#168665;font-size:10px}.search-panel :global(.offer){padding:11px}.search-panel :global(.price){font-size:12px}
+  .view-all{display:flex;gap:11px;align-items:center;color:#168665;font-size:9px;font-weight:750;text-decoration:none}.category-pills{display:flex;gap:7px;margin:14px 0}.category-pill{border:1px solid #e7eaed;border-radius:20px;padding:7px 12px;background:#fff;color:#737a83;font:inherit;font-size:9px;font-weight:700;cursor:pointer}.category-pill.selected{border-color:#168665;background:#168665;color:white}.destination-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.destination-card{min-width:0;overflow:hidden;border:1px solid #eceef0;border-radius:12px;background:#fff}.destination-card[hidden]{display:none}.destination-image{position:relative;height:135px;overflow:hidden;background:#e4ebe7}.destination-image::after{position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#16201c70);content:''}.destination-image img{width:100%;height:100%;object-fit:cover;transition:transform .3s}.destination-card:hover img{transform:scale(1.05)}.destination-tag{position:absolute;z-index:1;bottom:9px;left:10px;color:#fff;font-size:8px;font-weight:700}.save-button{position:absolute;z-index:2;top:8px;right:8px;display:grid;width:26px;height:26px;place-items:center;border:0;border-radius:50%;background:#ffffffdf;color:#525a61;font-size:15px;cursor:pointer}.save-button.saved{color:#dc6876}.destination-info{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:11px}.destination-info h3{margin:0 0 3px;font-size:12px}.destination-info span{color:#90969e;font-size:8px}.destination-info>strong{color:#168665;font-size:9px;white-space:nowrap}
+  .map-card{position:relative;height:230px;overflow:hidden;border:1px solid #e6ebea;border-radius:13px;background:#e8efe9}.map-card iframe{width:100%;height:100%;border:0;filter:saturate(.72)}.map-overlay{position:absolute;right:13px;bottom:13px;left:13px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 26px);border:1px solid #e6ece8;border-radius:10px;padding:9px 12px;background:#ffffffed;box-shadow:0 5px 20px #15291a14}.map-pin{display:grid;width:29px;height:29px;place-items:center;border-radius:8px;background:#e6f5ed;color:#168665}.map-overlay div{display:grid;gap:3px}.map-overlay strong{font-size:10px}.map-overlay div span{color:#8a9198;font-size:8px}.map-overlay>a{margin-left:12px;color:#168665;font-size:8px;font-weight:800;text-decoration:none}
+  .video-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.video-card{display:flex;min-height:90px;flex-direction:column;justify-content:space-between;border:1px solid #e9ecef;border-radius:10px;padding:10px;background:#fff;text-decoration:none;transition:transform .15s,border-color .15s}.video-card:hover{transform:translateY(-2px);border-color:#b2d8c7}.video-index{color:#168665;font-size:8px;font-weight:850}.video-title{margin:7px 0;color:#343941;font-size:9px;font-weight:700;line-height:1.35}.video-source{color:#949aa2;font-size:8px}.video-source span{color:#168665}
+  .trips-panel{overflow:hidden;border:1px solid #e9ecef;border-radius:12px;background:#fff;padding:17px}.trips-panel .section-heading{margin-bottom:8px}.trip-row{display:flex;align-items:center;gap:12px;border-top:1px solid #f0f1f2;padding:12px 2px}.trip-date{display:grid;width:35px;justify-items:center;border-radius:8px;padding:5px;background:#f5f8f6}.trip-date strong{font-size:15px}.trip-date small{color:#168665;font-size:7px;font-weight:800}.trip-icon{color:#168665;font-size:18px}.trip-icon.purple{color:#896bc9}.trip-route{display:grid;gap:4px;min-width:0}.trip-route strong{font-size:10px}.trip-route strong i{padding:0 3px;color:#168665;font-style:normal}.trip-route>span{color:#9298a0;font-size:8px}.trip-pill{margin-left:auto;border-radius:20px;padding:5px 8px;font-size:7px;font-weight:750;white-space:nowrap}.planning{background:#eaf7f1;color:#168665}.idea{background:#f2edfc;color:#886bc1}.row-action{color:#777e86;font-size:8px;text-decoration:none;white-space:nowrap}.content>footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:28px;padding:15px 0;color:#a0a5ac;font-size:8px}.footer-brand{margin:0;color:#626a70;font-size:13px}.footer-brand .brand-icon{width:24px;height:24px;border-radius:8px;font-size:13px}
+  @media(max-width:1200px){.content{padding-right:25px;padding-left:25px}.topbar{padding:0 25px}.welcome{padding-left:30px}.stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}.destination-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.destination-image{height:170px}.video-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:760px){.sidebar{width:244px;transform:translateX(-102%);transition:transform .2s;box-shadow:12px 0 35px #18231e16}.sidebar.sidebar-open{transform:translateX(0)}.main-panel{margin-left:0}.topbar{height:58px;padding:0 16px}.menu-toggle{display:inline-grid;width:30px;height:30px;place-items:center;border:0;border-radius:8px;background:#edf5f1;color:#168665;font-size:15px}.breadcrumb{margin-right:auto;margin-left:10px}.top-actions{gap:10px}.content{padding:18px 14px}.welcome{min-height:255px;padding:23px}.welcome-art{right:-190px;opacity:.7}.welcome-copy{max-width:85%}h1{font-size:31px}.welcome-text{font-size:11px}.stats-row{gap:8px}.stat-card{min-height:112px;padding:12px}.stat-card>strong{font-size:21px}.next-trip>strong{font-size:12px}.search-panel,.destinations-section,.map-section,.video-section,.trips-panel{margin-top:25px}.panel-title-row,.section-heading{align-items:flex-start}.panel-title-row h2,.section-heading h2{font-size:20px}.provider-note{max-width:90px;text-align:right;line-height:1.5}.search-panel :global(.search-form){grid-template-columns:repeat(2,minmax(0,1fr))}.search-panel :global(.search-form button){grid-column:1/-1}.destination-image{height:130px}.destination-info{align-items:flex-start;flex-direction:column;gap:7px}.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.map-card{height:220px}.trip-row{gap:8px}.trip-pill{display:none}.row-action{margin-left:auto}.content>footer{align-items:flex-start;flex-direction:column}}
+  @media(max-width:390px){.stats-row{grid-template-columns:1fr 1fr}.destination-grid{gap:8px}.destination-info{padding:9px}.destination-info>strong{font-size:8px}.video-grid{gap:6px}.video-card{min-height:84px;padding:8px}}
+  .footer-brand{min-width:0;margin:0}.footer-brand :global(.skc-logo){transform:scale(.78);transform-origin:left center}.footer-brand{width:82px;overflow:hidden}
+  .member-star{background:#fff0e4;color:#f47b16}.nav-link.active{background:#0866f5;color:#fff}.nav-link.active>span{color:#fff}.nav-link:hover{background:#102b5d;color:#fff}.category-pill.selected{border-color:#0866f5;background:#0866f5}.welcome-link{border-color:#f47b16}.welcome-link span,.sun{color:#f47b16}.map-pin,.summary-icon{background:#eaf2ff;color:#0866f5}.map-overlay>a,.view-all,.destination-info>strong,.video-source span{color:#0866f5}.search-panel :global(button){background:#0866f5}.search-panel :global(.search-form button){background:#0866f5}.search-panel :global(.search-form button:hover){background:#0756d3}.welcome .art-plane{color:#8cc5ff}
 </style>

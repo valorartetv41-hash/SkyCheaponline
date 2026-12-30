@@ -179,12 +179,12 @@ export default function TravelBackgroundSettings() {
         .admin-login label,.settings-form > label:not(.enable-setting) { display: grid; gap: 7px; color: #52677e; font-size: 12px; font-weight: 700; }
         .admin-login input,.settings-form > label:not(.enable-setting) input { min-height: 44px; border: 1px solid #cbd8d1; border-radius: 9px; padding: 0 12px; color: #102a2d; font: inherit; }
         .enable-setting { display: flex; gap: 9px; align-items: center; font-size: 13px; font-weight: 750; }
-        button { width: fit-content; min-height: 42px; border: 0; border-radius: 9px; padding: 0 16px; background: #27776b; color: white; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+        button { width: fit-content; min-height: 42px; border: 0; border-radius: 9px; padding: 0 16px; background: #0866f5; color: white; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
         button:disabled { cursor: wait; opacity: .6; }
         .form-actions { display: flex; gap: 10px; align-items: center; }
-        .logout { background: #e8efeb; color: #294b43; }
-        .hint,.settings-message { margin: 0; color: #62736f; font-size: 12px; line-height: 1.6; }
-        .settings-message { margin-top: 14px; color: #27776b; }
+        .logout { background: #e8eef7; color: #294b72; }
+        .hint,.settings-message { margin: 0; color: #627083; font-size: 12px; line-height: 1.6; }
+        .settings-message { margin-top: 14px; color: #0866f5; }
         @media (max-width: 650px) { .background-settings { padding: 20px; } .settings-heading { align-items: flex-start; flex-direction: column; } }
       `}</style>
     </section>
