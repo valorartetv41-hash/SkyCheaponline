@@ -69,6 +69,8 @@ if (app.Environment.IsDevelopment())
 
 if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseCors("SkyCheapFrontends");
 app.UseAuthentication();
 app.UseAuthorization();
